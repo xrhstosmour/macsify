@@ -58,6 +58,15 @@ The user runs many sessions at once, so a reply to the user ends with the same t
 - A subagent report to a parent agent has no footer, it is for the user only.
 - A recurring session, a watcher such as `review-github-prs-watcher` or `green-github-prs-watcher`, a `/loop`, a cron job or any scheduled run, ends every round with a running footer. `DONE:` keeps the items of every earlier round and adds the new ones, one line per pull request or item, so the user sees the whole session at a glance. `TODO:` and `FLAGGED:` keep an item only until a later outcome of the same item clears it. Nothing is dropped except when the user says to clean it or a new session starts. The five bullet cap does not apply there, past 20 `DONE:` lines, the oldest collapse into one count line.
 
+## Links to this computer
+
+A link to something running on this computer, a preview, a review page, a dashboard, is a `localhost` link by default. It becomes a `Tailscale` link only when `tailscale status` succeeds on this computer and the user reads it from another device or asks for a link to share.
+
+- Publish it with `tailscale serve --bg --https=<port> localhost:<port>`, read the URL from `tailscale serve status`, open it with `curl` to check it answers, then send that URL.
+- Tailnet only, never `tailscale funnel`, it makes the page public. Turn it off with `tailscale serve --https=<port> off` when the task is done.
+- With `Tailscale` stopped or not installed, give the `localhost` link and say a link for another device needs it running, never start it, that is the user's step.
+- Anything private, secrets and personal data included, stays out of a served page, every device on the tailnet can read it.
+
 ## Posted messages
 
 Comments and posts people read outside the terminal, on Phabricator, GitHub, and Slack, unless a skill gives that message its own format, like the review comments of `review-github-pr`, the SHA replies of `resolve-github-pr-comments`, and the `Status update comment` of `manage-phabricator-task`. Chat replies keep the rules above. Platform formatting, like Remarkup blank lines, stays in each skill.
