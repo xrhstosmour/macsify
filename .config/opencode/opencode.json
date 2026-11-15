@@ -160,6 +160,7 @@
       "rm -rf ~*": "deny",
       "rm -rf $HOME*": "deny",
       "sudo*": "deny",
+      "*tailscale funnel*": "deny",
       "dd *": "deny",
       "mkfs*": "deny"
     }
