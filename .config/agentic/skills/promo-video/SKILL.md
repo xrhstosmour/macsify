@@ -92,7 +92,7 @@ One self-contained HTML file per scene in `<output-dir>/build/`, sized to the fr
 - Animated elements, such as a badge, a punchline, or one word of a word-by-word reveal: a separate layer file with a transparent background. One layer per element that must move or appear on its own.
 - Real UI: screenshot the running project and use the PNG as a scene background (a `.png` works in the spec as well as an `.html`). Never mock up a screen the project does not have.
 
-Keep each HTML file small, one scene or one element, so a fix means rewriting one short file. Never hand-write a Chrome or ffmpeg command, the bundled script does both.
+Keep each HTML file small, one scene or one element, so a fix means rewriting one short file. Never hand-write the render, the bundled script runs Chrome and `ffmpeg` for it, only the music, frame sheet, and poster steps below call `ffmpeg` directly.
 
 ## Step 5: Render
 
