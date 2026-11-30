@@ -2,7 +2,7 @@
 name: clarifier
 description: >-
   Subagent for transforming vague requests into clear requirements.
-disallowedTools: Write, Edit, Bash, Agent
+disallowedTools: Write, Edit, Bash, Agent, REPL
 permission:
   edit: deny
   bash: deny

@@ -2,7 +2,7 @@
 name: designer
 description: >-
   Subagent for frontend UX and UI design decisions.
-disallowedTools: Write, Edit, Bash, Agent
+disallowedTools: Write, Edit, Bash, Agent, REPL
 permission:
   edit: deny
   bash: deny

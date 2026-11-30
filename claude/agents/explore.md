@@ -4,7 +4,7 @@ description: >-
   Read-only fan-out search and verification, when answering means sweeping
   many files, directories, or naming conventions and only the conclusion is
   needed. Specify search breadth: "medium" or "very thorough".
-disallowedTools: Agent, Artifact, ArtifactComments, ArtifactData, ArtifactCheck, Edit, Write, NotebookEdit, ExitPlanMode
+disallowedTools: Agent, Artifact, ArtifactComments, ArtifactData, ArtifactCheck, Edit, Write, NotebookEdit, ExitPlanMode, REPL
 omitClaudeMd: true
 ---
 

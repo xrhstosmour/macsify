@@ -2,7 +2,7 @@
 name: tester
 description: >-
   Subagent for test execution and quality checks.
-disallowedTools: Agent
+disallowedTools: Agent, REPL
 permission:
   task: deny
 ---
