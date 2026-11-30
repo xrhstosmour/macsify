@@ -17,7 +17,7 @@ Always use real, generated timestamps with millisecond precision when naming mig
 
 ```bash
 # Generate a real timestamp with milliseconds (UTC).
-date -u +"%Y%m%d%H%M%S%3N"
+python3 -c "import datetime; print(datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d%H%M%S%f')[:-3])"
 ```
 
 Do not use timestamps that look hand-typed or sequential, like `20260706120000`, `20260706120001`, `20260707120000`. These lack sub-second precision and can collide when migrations are generated in rapid succession. Better use the framework's built-in migration generator if it exists, or generate a timestamp programmatically.

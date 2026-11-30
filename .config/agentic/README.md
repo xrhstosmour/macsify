@@ -193,7 +193,7 @@ All personal profile only and manual only, never loaded by the model on its own,
 | `agent-models` | `/agent-models` | Research, rank, and apply model updates across all agents and configs for any provider |
 | `humanize` | `/humanize` | Rewrite AI-sounding text as natural human writing, English and Greek, also triggers on its own when drafting a message, email, post, comment, or bullets the user will send |
 | `capture-knowledge` | `/capture-knowledge` | Add knowledge from the conversation or mined sources to an external knowledge repo, the shareable profile opens a `PR` |
-| `improve-ai-setup` | `/improve-ai-setup` | Propose evidence-backed edits to instructions, skills, agents, and settings from this session's friction, mistakes corrected in past `Claude Code` and `OpenCode` sessions, or recurring review comments on your merged `PR`s, applied only after approval |
+| `improve-ai-setup` | `/improve-ai-setup` | Propose evidence-backed edits to instructions, skills, agents, and settings from this session's friction, mistakes corrected in past `Claude Code` and `OpenCode` sessions, recurring review comments on your merged `PR`s, or a `/claude-api prompt-audit` run over the setup's own text, applied only after approval |
 | `eli5` | Skill only, `/eli5` | Explain a concept, error, or code simply, dead-simple by default or matched to a stated audience |
 | `html-plan` | `/html-plan <task>`, from the `html-plan@claude-community` plugin | Write a plan as one interactive HTML page, answer decisions and comment in place, then paste the response back. `Claude Code` only, enabled and the `claude-community` marketplace added through `claude/settings.json`, needs `node`. The model writes the page by hand, so it costs tokens per plan |
 
