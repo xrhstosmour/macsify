@@ -19,7 +19,15 @@ After the copy, `setup/agentic.sh` allows the tools of `mcp-read-tools.json` und
 `setup/agentic.sh` installs each plugin `settings.json` turns on that is not installed yet, since an `enabledPlugins` entry never downloads one.
 On the personal profile only, it installs Apple's `xcode` plugin with `claude plugin install --yes` and enables it again after each copy, since it links from the installed Xcode. Allowing external agents in Xcode's Intelligence settings stays a manual step.
 
+## Code Mode
+
+`settings.json` turns on the experimental Code Mode (code.claude.com/docs/en/code-mode) with `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE` in `env`, since Claude Code ignores it in project settings. It needs Claude Code 2.1.323 or later, an older one starts without it. Hooks behave on calls from code from 2.1.329.
+
+- A Code Mode session resumes only with the variable on. The `Herdr` resume replays flags, not the environment, so it relies on this global setting.
+- Remote Control and Claude in Chrome do not work inside Code Mode. `remoteControlAtStartup` stays on, if `/status` says it stops Code Mode from starting, pick one.
+- Every subagent with `disallowedTools` also bans `REPL`, the tool that runs the code. The docs do not say a subagent's ban binds the calls its code makes, so code could reach `Bash`, `Edit` or `Agent` past it. Lift the ban, `Explore` first, only after a banned call from code in that subagent is refused.
+
 ## `Explore` override
 
-`agents/explore.md` copies the built-in `Explore` `disallowedTools` and `omitClaudeMd`, which needs Claude Code 2.1.271 or later, re-check both against the built-in on each Claude Code upgrade.
+`agents/explore.md` copies the built-in `Explore` `disallowedTools` and `omitClaudeMd`, which needs Claude Code 2.1.271 or later, re-check both against the built-in on each Claude Code upgrade. Its `REPL` ban is ours, see Code Mode.
 Since it skips the global instructions, its Rules carry the shell safety and privacy rules from `.config/agentic/instructions/security.md` and `privacy.md`, and the `rg` search rule from `standards.md` Context Management, change them together.

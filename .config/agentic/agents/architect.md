@@ -2,7 +2,7 @@
 name: architect
 description: >-
   Subagent for architecture decisions and technical trade-offs only.
-disallowedTools: Write, Edit, Bash, Agent
+disallowedTools: Write, Edit, Bash, Agent, REPL
 permission:
   edit: deny
   bash: deny

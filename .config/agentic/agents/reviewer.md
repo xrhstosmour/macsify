@@ -2,7 +2,7 @@
 name: reviewer
 description: >-
   Subagent for code review: quality, security, and performance.
-disallowedTools: Agent, Write, Edit
+disallowedTools: Agent, Write, Edit, REPL
 maxTurns: 40
 permission:
   task: deny
