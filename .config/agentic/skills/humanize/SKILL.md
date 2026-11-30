@@ -45,6 +45,11 @@ How the user writes in chat, taken from their own messages and from the drafts t
 
 - Greek unless the thread is in English. Work terms the team says in English stay in Latin script and lower case, on it, fix, PR, review, staging, FYI, btw, thanks.
 - About a third of a first draft's length. Write the message itself, never a summary about the message.
+- Open with the subject as a full sentence, never a topic label and a colon.
+- Keep only the detail the reader acts on. A technical qualifier or a sub-case they do not need stays in the PR or the task, not in the message.
+- Say what the thing does in the reader's words, the business verb over the mechanism the code models.
+- Tie an action to its effect with `ώστε` or `για να`, never two clauses glued by a comma.
+- Point back with a short noun phrase, never by repeating the full description.
 - A one-line reply starts lower case and has no closing period. A longer message uses capitalized sentences with periods, one per line.
 - A greeting only when opening a new thread to a group, a short "hello," or "Καλησπέρα,", none inside a thread.
 - Own actions in first-person present ("Βγάζω fix και δοκιμάζω πάλι"), then the ask on the last line as a direct question with its options. When a message holds both, keep what the user did apart from what they ask.
@@ -143,6 +148,7 @@ Structural tells and their fix:
 - Impersonal/passive padding used for false objectivity: `γίνεται αντιληπτό ότι`, `παρατηρείται ότι`, `θα πρέπει να σημειωθεί ότι` → restore an active voice with a clear subject.
 - Heavy nominalizations replacing a plain verb: `η πραγματοποίηση`, `η υλοποίηση`, `η διεξαγωγή` used instead of just conjugating the verb → turn the noun back into the verb it's hiding.
 - Literal calques of English AI phrasing, unnatural in Greek: `στο τέλος της ημέρας` (at the end of the day), `ξεκλειδώστε τη δυναμική` (unlock the potential), `αλλάξει τους κανόνες του παιχνιδιού` (game-changer) → use a natural Greek idiom or drop the flourish.
+- Comma splices, two full clauses joined by a bare comma → add the connector the meaning needs, `ώστε`, `για να`, `γιατί`, `άρα`, or split into two sentences.
 - Overuse of `καθώς` and `ενώ` to stitch together unrelated clauses for a sophisticated sound → split into separate sentences or use a plainer connector.
 - Formal impersonal-plural voice ("θα εξετάσουμε", "ας δούμε") in text that should be first-person and casual → match the actual voice of the piece.
 - Long, comma-heavy, uniform sentences with no natural fragment or run-on variance → vary sentence length.
