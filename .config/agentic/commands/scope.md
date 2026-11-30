@@ -37,6 +37,6 @@ While the plan runs, each step's pull request closes its issue with a `Resolves`
 
 ## Phase Transition
 
-After approval → delegate to `implementor` via the Task tool with the approved scope, files, and acceptance criteria.
+After approval → delegate to `implementor` via the `Agent` tool (`OpenCode`: `task`) with the approved scope, files, and acceptance criteria.
 If a plan is not needed (simple tasks), use `/code` to invoke `implementor` directly without scoping.
 If scope changes significantly during implementation → return to `/scope`.
