@@ -29,7 +29,7 @@ The model is high security where a loss is permanent (root accounts, money, keys
 - Identifiers to scrub, aliases, emails and phones, live in the session only, per `purge-personal-data`.
 - No PII to an external service without the user's approval in this run. A search or lookup with the user's email, phone or name runs in Chrome only after that approval, otherwise the agent gives the URL and the user runs it.
 - `~/.ssh`, `~/.aws`, `~/.kube`, `/etc/`, keychains, password manager data and security tooling: ask before any read, never print a secret. No `sudo`. Single-purpose commands only. Stop and name a blocker, never work around one.
-- Sources go stale. Every reference file of these skills carries the date it was written or last verified. Refresh what a run relies on with WebSearch first, and when a run verifies a reference, offer the user an edit to its date line, and cite the page, never answer a version, CVE or vendor setting from memory.
+- Sources go stale. Every reference file that states vendor settings, versions, or threats carries the date it was written or last verified. Refresh what a run relies on with WebSearch first, and when a run verifies a reference, offer the user an edit to its date line, and cite the page, never answer a version, CVE or vendor setting from memory.
 - Plain words, no emoji, no bold, no decorative dividers. Severity as serious, minor, or nitpick.
 
 ## Run order
