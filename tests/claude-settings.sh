@@ -90,6 +90,11 @@ if ! jq -e '.env.CLAUDE_CODE_EXPERIMENTAL_CODE_MODE == "1"' "$SETTINGS_FILE" >/d
   echo "FAIL: CLAUDE_CODE_EXPERIMENTAL_CODE_MODE in env should be \"1\""
   failures=$((failures + 1))
 fi
+# A guard that crashes must refuse the fetch, unset lets a failed hook go on to the permission checks.
+if ! jq -e '[.hooks.PreToolUse[].hooks[] | select(.command | contains("webfetch-guard.sh"))] | length > 0 and all(.onFailure == "block")' "$SETTINGS_FILE" >/dev/null; then
+  echo "FAIL: the webfetch-guard.sh hook should set onFailure to block"
+  failures=$((failures + 1))
+fi
 READ_TOOLS_FILE="$TESTS_SCRIPT_DIRECTORY/../claude/mcp-read-tools.json"
 # Raw SQL can return any row or write, and the other tools run a query or return customer data, rows, log lines or events, so they stay prompted on every MCP server setup allows the read tools under. The Metabase `construct_*` tools only build a query handle, so they are allowed.
 for tool in metabase-mcp_execute_sql metabase-mcp_execute_query metabase-mcp_query metabase-mcp_execute_question grafana-mcp_query_loki_logs grafana-mcp_query_loki_patterns get_sentry_resource get_issue_details get_event_stacktrace get_event_attachment get_issue_breadcrumbs get_issue_tag_values get_issue_user_reports search_errors search_issue_events search_logs search_replays get_replay_details search_agent_conversations get_agent_conversation_details; do

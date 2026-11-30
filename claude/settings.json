@@ -321,7 +321,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash ~/.config/agentic/hooks/webfetch-guard.sh"
+            "command": "bash ~/.config/agentic/hooks/webfetch-guard.sh",
+            "onFailure": "block"
           }
         ]
       }
