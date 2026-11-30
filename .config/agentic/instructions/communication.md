@@ -56,6 +56,7 @@ The user runs many sessions at once, so a reply to the user ends with the same t
 - Skip the footer on a short reply, one the user reads at a glance, about 10 lines or fewer, when no block would add a flag, a decision, or a link the body lacks.
 - Load the `humanize` skill once per session and apply its checks to the footer from context, never reload it per reply.
 - A subagent report to a parent agent has no footer, it is for the user only.
+- A recurring session, a watcher such as `review-github-prs-watcher` or `green-github-prs-watcher`, a `/loop`, a cron job or any scheduled run, ends every round with a running footer. `DONE:` keeps the items of every earlier round and adds the new ones, one line per pull request or item, so the user sees the whole session at a glance. `TODO:` and `FLAGGED:` keep an item only until a later outcome of the same item clears it. Nothing is dropped except when the user says to clean it or a new session starts. The five bullet cap does not apply there, past 20 `DONE:` lines, the oldest collapse into one count line.
 
 ## Posted messages
 
