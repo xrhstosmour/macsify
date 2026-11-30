@@ -278,5 +278,5 @@ jq -Rs '{body: .}' < <body_file> | gh api "repos/<owner>/<repo>/issues/<pr_numbe
 - Never answer approve-only, praise-only, or pointer-only review bodies, not even with a standalone comment.
 - For review bodies, answer through the review thread whenever one exists, a standalone PR comment is the last resort.
 - On command failure: show the error, stop, and ask the user.
-- For valid comments: reply with just the SHA URL(s), no extra text.
+- For valid comments: reply in the Step 7 format, the fixup SHA URL(s) and nothing else.
 - For not-valid comments: reply with a concise reason.
