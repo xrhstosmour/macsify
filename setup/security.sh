@@ -25,3 +25,11 @@ if brewfile_declares clamav; then
   fi
   bash "$SECURITY_SCRIPT_DIRECTORY/../settings/clamav.sh"
 fi
+
+if brewfile_declares tailscale; then
+  # Only after a part that ran.
+  if brewfile_declares syncthing-app || brewfile_declares clamav; then
+    log_divider
+  fi
+  bash "$SECURITY_SCRIPT_DIRECTORY/../settings/tailscale.sh"
+fi
