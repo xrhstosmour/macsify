@@ -22,7 +22,7 @@
   },
   "cleanupPeriodDays": 90,
   "autoMemoryEnabled": true,
-  "remoteControlAtStartup": true,
+  "remoteControlAtStartup": false,
   "enabledPlugins": {
     "ruby-lsp@claude-plugins-official": true,
     "swift-lsp@claude-plugins-official": true,
