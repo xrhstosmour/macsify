@@ -113,6 +113,19 @@ function keep_best_file
     end
 end
 
+# Runs `tailscale` as root against the root only socket `settings/tailscale.sh` sets up,
+# keep the paths in sync with it. Elsewhere it is the plain command. `-k` asks for the
+# password every time, so no cached `sudo` is left for an agent started in the same pane.
+# Usage:
+#   tailscale status
+function tailscale
+    if test -x /Library/Tailscaled/tailscale
+        sudo -k /Library/Tailscaled/tailscale --socket=/var/db/tailscaled/tailscaled.socket $argv
+    else
+        command tailscale $argv
+    end
+end
+
 # Function to send files with `Taildrop` to a device picked with `fzf`.
 # Usage:
 #   taildrop "file1" "file2"
