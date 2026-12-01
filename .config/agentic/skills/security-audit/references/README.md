@@ -12,4 +12,5 @@ Load only the references that match the target.
 | Browser code, SPAs, extensions, service workers, DOM rendering, `postMessage` | `client-side.md` |
 | Desktop or mobile apps, deep links, webview bridges, privileged helpers, local IPC | `desktop-mobile-and-local-ipc.md` |
 | gRPC, GraphQL transports, custom protocols, webhooks, brokers, queues, pub/sub | `protocols-rpc-and-messaging.md` |
+| Security checks gated by several interacting options, a policy engine, proxy, or server with many modes, or a compatibility or legacy flag layer | `configuration-interactions.md` |
 | Untrusted input that can drive CPU, memory, disk, quota, or paid API cost, or crash a shared service | `resource-exhaustion.md` |
