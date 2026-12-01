@@ -62,6 +62,7 @@ The user runs many sessions at once, so a reply to the user ends with the same t
 
 A link to something running on this computer, a preview, a review page, a dashboard, is a `localhost` link by default. It becomes a `Tailscale` link only when `tailscale status` succeeds on this computer and the user reads it from another device or asks for a link to share.
 
+- On a Mac with `/var/db/tailscaled`, only root reaches `tailscaled`, so `tailscale status` fails for an agent. Ask the user to run each command below as `! sudo -k /Library/Tailscaled/tailscale --socket=/var/db/tailscaled/tailscaled.socket <command>`, never `sudo` yourself, `-k` keeps the password from carrying over to your own commands. Ask only for the commands this section names, with a `localhost:<port>` target, never a path, and leave any other `tailscale` command to the user.
 - Publish it with `tailscale serve --bg --https=<port> localhost:<port>`, read the URL from `tailscale serve status`, open it with `curl` to check it answers, then send that URL.
 - Tailnet only, never `tailscale funnel`, it makes the page public. Turn it off with `tailscale serve --https=<port> off` when the task is done.
 - With `Tailscale` stopped or not installed, give the `localhost` link and say a link for another device needs it running, never start it, that is the user's step.
