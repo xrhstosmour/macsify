@@ -11,7 +11,8 @@ const { discoverWorktrees, sweepWorktree, parseProtected, isProtected, isOccupie
 
 const base = realpathSync(mkdtempSync(join(tmpdir(), "worktree-cleanup-")));
 let failures = 0;
-let mergedHeads = null;
+// The pull requests `gh pr list` would print, set by a test, null when `gh` fails.
+let pulls = null;
 // Set by a test to make every network call reject, as the app's `exec` does after its time limit.
 let networkDown = false;
 
@@ -32,8 +33,7 @@ async function exec(command, args, options = {}) {
     const rest = args.filter((argument, index) => !(argument.includes("=") && args.slice(0, index + 1).every((earlier) => earlier.includes("="))));
     return exec(rest[0], rest.slice(1), options);
   }
-  // The merged pull request heads `gh pr list` would print, set by a test.
-  if (command === "gh") return mergedHeads === null ? { code: 1, stdout: "", stderr: "no gh in tests" } : { code: 0, stdout: mergedHeads, stderr: "" };
+  if (command === "gh") return pulls === null ? { code: 1, stdout: "", stderr: "no gh in tests" } : { code: 0, stdout: JSON.stringify(pulls), stderr: "" };
   const result = spawnSync(command, args, { cwd: options.cwd, encoding: "utf8", env: { ...process.env, GIT_TERMINAL_PROMPT: "0" } });
   if (result.error) throw result.error;
   return { code: result.status, stdout: result.stdout, stderr: result.stderr };
@@ -73,6 +73,10 @@ async function check(label, path, expectedOutcome, expectGone, options = {}) {
   if (existsSync(path) === expectGone) fail(`${label}: worktree ${expectGone ? "still exists" : "was removed"}`);
 }
 
+// Merge and close times before and after every commit a test makes.
+const PAST = "2020-01-01T00:00:00Z";
+const FUTURE = "2999-01-01T00:00:00Z";
+
 const branchExists = (name) => git(checkout, "branch", "--list", `feature/${name}`) !== "";
 
 // Merged and clean: the worktree and its branch go.
@@ -105,24 +109,45 @@ if (!branchExists("pushed-more")) fail("a branch with an unpushed commit was del
 // A squash merge cannot be seen by ancestry, a merged pull request whose head is the
 // branch tip proves it. A head from before later commits does not.
 const squashed = worktree("squashed", { commit: true });
-mergedHeads = `${git(squashed, "rev-parse", "HEAD~0")}\n`;
+pulls = [{ state: "MERGED", headRefOid: git(squashed, "rev-parse", "HEAD"), mergedAt: PAST, closedAt: PAST }];
 await check("merged as a pull request", squashed, "removed", true);
 if (branchExists("squashed")) fail("a branch merged as a pull request was not deleted");
 const stale = worktree("stale", { commit: true });
-mergedHeads = `${git(stale, "rev-parse", "HEAD")}\n`;
+pulls = [{ state: "MERGED", headRefOid: git(stale, "rev-parse", "HEAD"), mergedAt: PAST, closedAt: PAST }];
 writeFileSync(join(stale, "later.txt"), "later");
 git(stale, "add", ".");
 git(stale, "commit", "--quiet", "-m", "after the merge");
 await check("commits after the pull request merged", stale, "kept", false);
-mergedHeads = null;
+
+// A pull request rebuilt in another worktree leaves this tip an older draft. Merged
+// after the tip was committed: the worktree goes, the branch keeps the draft.
+const draft = worktree("draft", { commit: true });
+pulls = [{ state: "MERGED", headRefOid: "0".repeat(40), mergedAt: FUTURE, closedAt: FUTURE }];
+await check("draft tip, pull request merged later", draft, "removed", true);
+if (!branchExists("draft")) fail("the branch of a draft tip was deleted");
+// A pull request still open on the branch keeps it, whatever an older one did.
+const reopened = worktree("reopened-pull", { commit: true });
+pulls = [{ state: "MERGED", headRefOid: "0".repeat(40), mergedAt: FUTURE, closedAt: FUTURE }, { state: "OPEN", headRefOid: "1".repeat(40), mergedAt: null, closedAt: null }];
+await check("pull request open", reopened, "kept", false);
+
+// Closed unmerged after the tip was committed: the worktree and its branch go.
+// A commit made after the close is new work, so it stays.
+const closed = worktree("closed", { commit: true });
+pulls = [{ state: "CLOSED", headRefOid: "0".repeat(40), mergedAt: null, closedAt: FUTURE }];
+await check("pull request closed later", closed, "removed", true);
+if (branchExists("closed")) fail("the branch of a closed pull request was kept");
+const closedEarlier = worktree("closed-earlier", { commit: true });
+pulls = [{ state: "CLOSED", headRefOid: "0".repeat(40), mergedAt: null, closedAt: PAST }];
+await check("commits after the pull request closed", closedEarlier, "kept", false);
+pulls = null;
 
 // A merge check that times out keeps the worktree, even where the pull request would prove it merged.
 const slow = worktree("slow", { commit: true });
-mergedHeads = `${git(slow, "rev-parse", "HEAD")}\n`;
+pulls = [{ state: "MERGED", headRefOid: git(slow, "rev-parse", "HEAD"), mergedAt: PAST, closedAt: PAST }];
 networkDown = true;
 await check("merge check timed out", slow, "kept", false);
 networkDown = false;
-mergedHeads = null;
+pulls = null;
 
 // A terminal opened during the merge check keeps a worktree that is otherwise removable.
 await check("pane reopened before removal", worktree("reopened", { commit: true, merge: true }), "kept", false, { isOccupied: async () => true });

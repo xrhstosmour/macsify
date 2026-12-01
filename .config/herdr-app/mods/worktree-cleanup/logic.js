@@ -1,8 +1,9 @@
 // The decisions of the `worktree-cleanup` mod, kept free of the `herdr` module
 // so `tests/worktree-cleanup-application.sh` can run them against real `git` in Node.
-// A worktree whose work is neither merged nor pushed is kept whole, not only its
-// branch, and a clean one whose branch is pushed in full is removed too, the
-// remote still holds every commit.
+// A worktree whose work is neither merged, closed nor pushed is kept whole, not
+// only its branch, and a clean one whose branch is pushed in full is removed too,
+// the remote still holds every commit. A pull request closed unmerged ends the
+// work, its branch goes with the worktree, by the owner's choice.
 
 // Worktrees kept on purpose, whatever their state. More go in the
 // `worktree-cleanup-protected` file under `~/.config/herdr-app`.
@@ -122,10 +123,27 @@ async function commitMerged(exec, mainCheckout, commit, defaultReference, fetche
   return isAncestor();
 }
 
-// Whether a branch's work is on the origin default branch: its tip is an ancestor
-// of it, or the tip is exactly the head of a merged pull request, which covers
-// squash and rebase merges. A branch that gained commits after its pull request
-// merged is not merged. Resolves to `{ merged, reason }`.
+// The pull requests of a branch, or an empty list when `gh` fails or is missing.
+async function pullRequests(exec, mainCheckout, branch) {
+  try {
+    const result = await networkExec(exec, "gh", ["pr", "list", "--head", branch, "--state", "all", "--json", "state,headRefOid,mergedAt,closedAt"], { cwd: mainCheckout });
+    const parsed = result.code === 0 ? JSON.parse(result.stdout) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    // No `gh` or no answer, no pull request can be proven merged or closed.
+    return [];
+  }
+}
+
+// Whether a branch's work is done: its tip is an ancestor of the origin default
+// branch, or the tip is exactly the head of a merged pull request, which covers
+// squash and rebase merges. A pull request rebuilt in another worktree leaves
+// this tip an older draft, so a tip committed no later than the merge counts as
+// merged too, but its branch is kept, the draft was never pushed and stays
+// reachable. A pull request closed unmerged after the tip was committed ends the
+// work, its branch goes. A branch that gained commits after its pull request
+// merged or closed, or has one still open, is not done. Resolves to
+// `{ merged, reason, keepBranch }`.
 export async function branchMerged(exec, mainCheckout, branch, fetched = new Set()) {
   const defaultReference = await defaultBranch(exec, mainCheckout);
   if (!defaultReference) return { merged: false, reason: "no origin default branch" };
@@ -136,14 +154,16 @@ export async function branchMerged(exec, mainCheckout, branch, fetched = new Set
 
   if (await commitMerged(exec, mainCheckout, tip, defaultReference, fetched)) return { merged: true, reason: `merged into ${defaultReference}` };
 
-  try {
-    const pulls = await networkExec(exec, "gh", ["pr", "list", "--head", branch, "--state", "merged", "--json", "headRefOid", "--jq", ".[].headRefOid"], { cwd: mainCheckout });
-    if (pulls.code === 0 && pulls.stdout.split("\n").map((line) => line.trim()).includes(tip)) {
-      return { merged: true, reason: "tip is the head of a merged pull request" };
-    }
-  } catch {
-    // No `gh`, the pull request cannot be proven merged.
-  }
+  const pulls = await pullRequests(exec, mainCheckout, branch);
+  const mergedPulls = pulls.filter((pull) => pull.state === "MERGED");
+  if (mergedPulls.some((pull) => pull.headRefOid === tip)) return { merged: true, reason: "tip is the head of a merged pull request" };
+  if (pulls.some((pull) => pull.state === "OPEN")) return { merged: false, reason: "pull request open" };
+
+  // Seconds since the epoch, the same unit as `%ct`.
+  const tipTime = Number(await git(exec, mainCheckout, ["log", "-1", "--format=%ct", tip]));
+  const endedAfterTip = (time) => Number.isFinite(tipTime) && tipTime > 0 && Date.parse(time) / 1000 >= tipTime;
+  if (mergedPulls.some((pull) => endedAfterTip(pull.mergedAt))) return { merged: true, reason: "pull request merged after the tip, a draft", keepBranch: true };
+  if (pulls.some((pull) => pull.state === "CLOSED" && endedAfterTip(pull.closedAt))) return { merged: true, reason: "pull request closed after the tip" };
   return { merged: false, reason: "not merged" };
 }
 
@@ -203,7 +223,7 @@ async function recentlyActive(exec, path, minutes) {
 }
 
 // Removes one linked worktree when it is safe to, and its branch once the work
-// is merged or pushed. Resolves to `{ outcome, reason }` with outcome one of `removed`,
+// is merged, pushed or closed, never a branch whose draft tip was never pushed. Resolves to `{ outcome, reason }` with outcome one of `removed`,
 // `kept` (check again later) or `untrack` (nothing left to watch). Never forces:
 // git itself refuses a locked or dirty worktree. `isOccupied` is asked right
 // before the removal, the merge check can take a while and a terminal may have
@@ -260,7 +280,7 @@ export async function sweepWorktree(path, { exec, protectedEntries = [], fetched
   }
   const branch = headReference.replace(/^refs\/heads\//, "");
 
-  // Merged, or pushed in full, either way no commit exists only here.
+  // Merged, closed, or pushed in full. Only a merged draft tip exists only here, its branch stays.
   const merged = await branchMerged(exec, mainCheckout, branch, fetched);
   if (!merged.merged && allowPushed && (await branchPushed(exec, mainCheckout, branch))) {
     merged.merged = true;
@@ -270,6 +290,7 @@ export async function sweepWorktree(path, { exec, protectedEntries = [], fetched
 
   const failure = await remove();
   if (failure) return { outcome: "kept", reason: failure };
+  if (merged.keepBranch) return { outcome: "removed", reason: `branch '${branch}' kept, ${merged.reason}` };
 
   const deletion = await exec("git", ["branch", "-D", branch], { cwd: mainCheckout });
   return { outcome: "removed", reason: deletion.code === 0 ? `branch '${branch}' deleted, ${merged.reason}` : `branch '${branch}' kept, delete failed` };
