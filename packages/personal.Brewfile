@@ -6,6 +6,7 @@ instance_eval(File.read(base_brewfile), base_brewfile, 1)
 # Install dependencies for various utilities and applications.
 brew 'clamav'
 brew 'cocoapods'
+brew 'tailscale'
 
 # Install applications.
 cask 'android-commandlinetools'
@@ -21,7 +22,6 @@ cask 'obsidian'
 cask 'rustdesk'
 cask 'signal'
 cask 'syncthing-app'
-cask 'tailscale-app'
 cask 'utm'
 cask 'veracrypt'
 cask 'viber'
