@@ -20,7 +20,7 @@ Use when the repo defines cloud identity, infrastructure as code, containers, Ku
 - Host capability exposure: privileged mode, host namespaces, host paths, runtime sockets, or service-account tokens selectable by a lower-trust workload.
 - Policy path inconsistency: one deploy route enforcing image, namespace, or privilege policy while a job, upgrade, or restore path does not.
 - Label trust: network, admission, or identity policy keyed on labels or namespaces a less-trusted principal can set.
-- Precedence drift: dev values, chart defaults, flags, or per-region overlays disabling authentication, transport security, or audit in a deployed environment.
+- Precedence drift: dev values, chart defaults, flags, or per-region overlays disabling authentication, transport security, or audit in a deployed environment. Options inside the application that combine to skip a check are in `configuration-interactions.md`.
 - Secret exposure across workloads: logs, crash reports, process arguments, broad volumes, or build outputs readable by another workload.
 - Credential renewal fallback: failed refresh or rotation leaving stale credentials active or the app accepting a weaker identity mode.
 - Object and signed URL policy: bucket policy, keys, or signed URLs not binding principal, operation, namespace, audience, or expiry.
