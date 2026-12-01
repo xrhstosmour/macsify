@@ -42,7 +42,7 @@ A scoped run audits named paths, one subsystem, or the diff between two refs. Ev
 
 ## Workflow
 
-1. Map. Read the README, manifests, entry points, routes, jobs, auth and tenancy model, build and deploy config, and a prior `SECURITY-AUDIT.md` only when the user points to one, it lives outside the repo. Write a brief of at most 20 lines: what it does, who the principals are, the trust boundaries, input surfaces, which references apply, and the ecosystem audit command picked from the audit tool bullet in the Map step of the `launch-audit` skill. A lane runs only an audit command that reads manifests and lockfiles, one that builds or installs the target follows the safe execution rules, from the main session only. Prior findings: re-check every confirmed and needs-validation item against current source, skip a rejected item only while its cited `file:line` is unchanged, and never treat a prior pass as proof the rest is safe.
+1. Map. Read the README, manifests, entry points, routes, jobs, auth and tenancy model, build and deploy config, and a prior `SECURITY-AUDIT.md` only when the user points to one, it lives outside the repo. Write a brief of at most 20 lines plus a list of every top-level directory, each marked in scope or skipped, a skip only on the manifest or build configuration `file:line` that leaves it out of the shipped artifact, never on a README or directory name. The brief covers what the target does, who the principals are, the trust boundaries, input surfaces, which references apply, and the ecosystem audit command picked from the audit tool bullet in the Map step of the `launch-audit` skill. A lane runs only an audit command that reads manifests and lockfiles, one that builds or installs the target follows the safe execution rules, from the main session only. Prior findings: re-check every confirmed and needs-validation item against current source, skip a rejected item only while its cited `file:line` is unchanged, and never treat a prior pass as proof the rest is safe.
 2. Pick references, load only the ones that match the brief, per the table in `references/README.md`.
 3. Hunt. Tell the user the lane count, then spawn the lanes below in one message, each a fresh read-only Explore subagent where the tool has one, otherwise the `reviewer`, with the brief, its focus, the safe execution rules, the `reviewer` Security section as its baseline, and about 30 tool calls. Tell each lane not to call the advisor, each call bills its whole transcript at the advisor's rates, the main session weighs the findings. Read that section and the selected references once and paste their text into each lane prompt, so no lane re-reads them. A target too large for one pass splits per subsystem into at most 3 batches, run one after another. The lanes are exempt from the `leader` delegation cap, per its Phase Transition section. Without subagent support, run the same lanes one after another.
    - Injection and resources: trace untrusted input to every dangerous sink, including data stored safely then used elsewhere, field names, keys, headers, and metadata, and secondary systems like logs and indexes. Path traversal, SSRF through redirects and DNS rebinding, unsafe deserialization, archive extraction, temp files, check-then-use races.
@@ -60,7 +60,7 @@ A scoped run audits named paths, one subsystem, or the diff between two refs. Ev
 
 ```text
 Target: <repo>, ref <commit>, dirty <yes|no>, profile <quick|standard|deep>, scope <whole|paths|subsystem|ref..ref>.
-Coverage: <references used, lanes run, what was not read>. One run is never exhaustive, say so.
+Coverage: <references used, lanes run, skipped directories and out of scope candidates with their `file:line`, what was not read>. One run is never exhaustive, say so.
 
 Confirmed:
 1. [SEVERITY] <title> (`file:line`)
@@ -77,7 +77,7 @@ Rejected: <one line each with its `file:line`, so the next run skips it while th
 Hardening notes: <defense-in-depth gaps, not vulnerabilities>.
 ```
 
-Secrets appear only as `file:line` or commit SHA and type, never their value.
+Secrets appear only as `file:line` or commit SHA and type, never their value. A directory neither in scope nor skipped, a lane that failed or returned nothing, and a candidate dropped because a file could not be opened count as not read, never as clean or rejected.
 
 Rank confirmed findings by severity. Stop after the report and ask which to fix, then hand them to `/code`.
 
