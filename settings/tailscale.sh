@@ -11,7 +11,6 @@ TAILSCALE_SCRIPT_DIRECTORY=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
 # Import functions and flags.
 source "$TAILSCALE_SCRIPT_DIRECTORY/../helpers/logs.sh"
-source "$TAILSCALE_SCRIPT_DIRECTORY/../helpers/launch_agent.sh"
 
 # The open source `tailscaled` from the `tailscale` formula, not `Tailscale.app`, because only it
 # can be a Tailscale SSH server. SSH then answers on the tailnet only, macOS Remote Login stays off,
@@ -40,6 +39,8 @@ SOCKET_DIRECTORY="/var/db/tailscaled"
 SOCKET="$SOCKET_DIRECTORY/tailscaled.socket"
 DAEMON_LABEL="com.tailscale.tailscaled"
 DAEMON_PLIST="/Library/LaunchDaemons/$DAEMON_LABEL.plist"
+AWAKE_LABEL="com.local.TailscaleAwake"
+AWAKE_PLIST="/Library/LaunchDaemons/$AWAKE_LABEL.plist"
 BREW_BINARIES="$(brew --prefix tailscale)/bin"
 
 sudo mkdir -p "$ROOT_DIRECTORY" "$SOCKET_DIRECTORY"
@@ -64,13 +65,15 @@ tailscale_root() {
     sudo "$ROOT_DIRECTORY/tailscale" --socket="$SOCKET" "$@"
 }
 
-# Turns Tailscale SSH off, for every path that ends before the policy refuses root.
+# Turns Tailscale SSH off and removes the awake daemon, for every path that ends before the policy refuses root.
 # Usage:
 #   disable_ssh
 disable_ssh() {
     if ! tailscale_root set --ssh=false; then
         log_warning "Could not turn Tailscale SSH off, run 'tailscale set --ssh=false' in fish."
     fi
+    sudo launchctl bootout "system/$AWAKE_LABEL" 2>/dev/null || true
+    sudo rm -f "$AWAKE_PLIST"
 }
 
 # `KeepAlive` restarts `tailscaled` after a crash, without it the Mac stays unreachable until a reboot. The state, with
@@ -158,20 +161,17 @@ log_info "Turning on Tailscale SSH..."
 tailscale_root set --ssh
 
 # Tailscale's default policy lets your own devices log in as root, so SSH stays off until the policy refuses it.
-# A rule allows root when its `sshUsers` maps `root`, or `*` with no `root` key, to a non empty user.
-# `debug netmap` prints an internal shape Tailscale may change, so a policy it cannot read keeps SSH off too.
-ssh_policy=""
+# The rule lives in the awake script, which keeps checking after this run, so its root owned copy goes in first.
+awake_changed=false
+if install_root_file "$TAILSCALE_SCRIPT_DIRECTORY/tailscale-awake.sh" "$ROOT_DIRECTORY/tailscale-awake.sh" 755; then awake_changed=true; fi
+ssh_verdict="unknown"
 for _ in 1 2 3 4 5 6 7 8 9 10; do
-    ssh_policy=$(tailscale_root debug netmap 2>/dev/null | jq -c '.SSHPolicy // empty') || true
-    if [ -n "$ssh_policy" ]; then
+    ssh_verdict=$(sudo /bin/bash "$ROOT_DIRECTORY/tailscale-awake.sh" "$ROOT_DIRECTORY/tailscale" "$SOCKET" verdict)
+    if [ "$ssh_verdict" != "unknown" ]; then
         break
     fi
     sleep 1
 done
-ssh_verdict=$(echo "$ssh_policy" | jq -r '
-    if (.rules | type) != "array" or any(.rules[]; (.sshUsers | type) != "object") then "unknown"
-    elif any(.rules[].sshUsers; (.root // .["*"] // "") != "") then "root"
-    else "safe" end' 2>/dev/null) || true
 if [ "$ssh_verdict" != "safe" ]; then
     if [ "$ssh_verdict" = "root" ]; then
         log_warning "The tailnet policy lets devices log in as root, Tailscale SSH stays off, fix it with '/audit-tailscale' and rerun."
@@ -182,3 +182,27 @@ if [ "$ssh_verdict" != "safe" ]; then
 fi
 trap - EXIT
 log_success "Tailscale SSH is on, the tailnet policy decides who may log in."
+
+# A sleeping Mac answers no login, so it stays awake while Tailscale is connected and plugged in.
+# A root daemon, since only root reaches the socket, so its script is a root owned copy too.
+AWAKE_TEMPORARY=$(mktemp)
+trap 'rm -f "$AWAKE_TEMPORARY"' EXIT
+cat > "$AWAKE_TEMPORARY" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key><string>$AWAKE_LABEL</string>
+    <key>ProgramArguments</key><array><string>/bin/bash</string><string>$ROOT_DIRECTORY/tailscale-awake.sh</string><string>$ROOT_DIRECTORY/tailscale</string><string>$SOCKET</string></array>
+    <key>RunAtLoad</key><true/>
+    <key>KeepAlive</key><true/>
+</dict>
+</plist>
+EOF
+if install_root_file "$AWAKE_TEMPORARY" "$AWAKE_PLIST" 644; then awake_changed=true; fi
+rm -f "$AWAKE_TEMPORARY"
+if [ "$awake_changed" = true ] || ! sudo launchctl print "system/$AWAKE_LABEL" &>/dev/null; then
+    log_info "Keeping the Mac awake while Tailscale is connected..."
+    sudo launchctl bootout "system/$AWAKE_LABEL" 2>/dev/null || true
+    sudo launchctl bootstrap system "$AWAKE_PLIST"
+fi
