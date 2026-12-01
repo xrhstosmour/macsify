@@ -61,6 +61,7 @@ Think like an attacker: trace every new input path or trust boundary end to end,
 - Second-order use and recovery: a value safe where it is stored but used later as a path, template, URL, or query, and undelete, restore, or rollback that skips the current ownership and authorization checks.
 - AI and agent scope: model output, memory, or tool metadata treated as authority, and a tool handler that does not re-check the requesting user on the named resource.
 - Control relaxation: a diff weakening an existing control (disabling a CSRF or CORS check, widening a permit or allow list, loosening a content-security-policy or frame-ancestors, an "allow other host" override) is HIGH when a reachable input can exploit the missing control, otherwise MEDIUM, even before a full exploit chain is proven, and the Severity calibration caps still apply. Removing a guard is often riskier than never having had one, since it looks intentional.
+- Sibling paths: when a diff adds or tightens a check, look for other routes to the same operation that still lack it.
 - Domain depth: when the diff touches an area the table in `~/.config/agentic/skills/security-audit/references/README.md` covers, read the matching reference and apply its classes to the changed paths only.
 - A risk that hinges on deployment configuration outside the repo, a proxy, identity provider, branch protection, or cloud policy, is reported with the exact fact to check, never assumed present or absent.
 - Existing code is not evidence of a safe pattern, judge a construct on its own merits.
