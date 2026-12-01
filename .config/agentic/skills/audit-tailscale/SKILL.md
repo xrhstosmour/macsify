@@ -47,7 +47,7 @@ A finding that needs a policy change goes back to step 4 and Change safety. With
 
 ## 1. Inventory
 
-Without API access, use what the machine shows: `tailscale status`, `tailscale status --json`, `tailscale debug prefs` (check `RunSSH`, `AdvertiseRoutes`, `ExitNodeID`, `AdvertiseExitNode`, `ShieldsUp`, `CorpDNS`), `tailscale netcheck`, `tailscale serve status`, `tailscale funnel status`, and `tailscale version` against the latest release. With API access, fetch the policy (`GET /api/v2/tailnet/-/acl`) and devices (`GET /api/v2/tailnet/-/devices?fields=all`). Ask the user to download the policy from the admin console when there is no API client.
+Without API access, use what the machine shows. On a Mac with `/var/db/tailscaled`, the socket only root opens, so ask the user to run each command as `! sudo -k /Library/Tailscaled/tailscale --socket=/var/db/tailscaled/tailscaled.socket <command>`, never `sudo` yourself, `-k` keeps the password from carrying over to your own commands. Ask for these read-only commands only, never another: `tailscale status`, `tailscale status --json`, `tailscale debug prefs` (check `RunSSH`, `AdvertiseRoutes`, `ExitNodeID`, `AdvertiseExitNode`, `ShieldsUp`, `CorpDNS`), `tailscale netcheck`, `tailscale serve status`, `tailscale funnel status`, and `tailscale version` against the latest release. With API access, fetch the policy (`GET /api/v2/tailnet/-/acl`) and devices (`GET /api/v2/tailnet/-/devices?fields=all`). Ask the user to download the policy from the admin console when there is no API client.
 
 Report:
 
@@ -110,8 +110,9 @@ The design to express, adjust only with the user's approval:
 - Servers that only answer requests get internet access only.
 - Shared machines reach each other and the internet, never the user's devices.
 - Personal devices keep access to everything they own.
-- An `ssh` rule into tagged machines with action `check`, browser re-authentication every 12 hours by default, a custom period needs a higher plan, for `autogroup:nonroot` only. Root is refused on tagged machines. Between personal devices root may stay allowed behind the same check.
+- An `ssh` rule into tagged machines with action `check`, browser re-authentication every 12 hours by default, a custom period needs a higher plan, for `autogroup:nonroot` only. Root is refused on tagged machines. Between personal devices the same `check` rule, also for `autogroup:nonroot` only, root refused everywhere.
 - With Tailscale SSH on a machine, port 22 in the policy is served by Tailscale whatever port `sshd` uses. A plain `sshd` on another port needs that port in the grant for the tag, and skips the `check` re-authentication, so prefer Tailscale SSH on tagged machines.
+- A Mac serves Tailscale SSH only on the open-source `tailscaled`, `Tailscale.app` cannot (tailscale.com/kb/1193). Remote Login stays off there, so port 22 never opens on the local network. `! sudo -k launchctl print system/com.openssh.sshd`, run by the user, answering "could not find service" shows it off, without `sudo` it answers that on every Mac, `RunSSH` in `tailscale debug prefs` only shows Tailscale SSH on. `/var/db/tailscaled` owned by root with mode 700 keeps other `admin` processes from changing the settings. A `tailscale version` of `/Library/Tailscaled/tailscale` behind `brew list --versions tailscale` means `settings/tailscale.sh` was not rerun after an upgrade, so the daemon misses its fixes.
 - A `tests` block with one accept test for every allowed port and deny tests proving each tag cannot reach the user's devices or another role, and an `sshTests` block with `check` for the allowed user and `deny` for root.
 - A comment header on the policy saying what it does, how an agent changes it, and that the live copy in the admin console wins over any local copy. Keep emails and secrets out of it.
 
