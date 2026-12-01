@@ -49,7 +49,7 @@ Other agents and skills cite this section and Severity calibration by heading na
 Think like an attacker: trace every new input path or trust boundary end to end, past the first sanitizer. Flag only what you can trace to a concrete exploit path.
 
 - Access control: every non-public endpoint needs a guard, scoped data access must check ownership, not just authentication, flag IDOR (a swappable ID reaching another user's or tenant's resource).
-- Input and injection: whitelist user input, never trust it raw in queries, commands, or rendered output, prefer escaping over sanitizing. SQL must be parametrized. Flag `exec`/`eval`/shell calls from untrusted input, path traversal from a user-controlled file path, SSTI, and untrusted deserialization (`pickle`, `yaml.load`, `unmarshal`) instead of a safe loader.
+- Input and injection: whitelist user input, never trust it raw in queries, commands, or rendered output, prefer escaping over sanitizing. SQL must be parametrized. Flag `exec`/`eval`/shell calls from untrusted input, path traversal from a user-controlled file path, SSTI, and untrusted deserialization (`pickle`, `yaml.load`, `unmarshal`) instead of a safe loader. Injection that only reads still exposes everything the application's database connection can read.
 - Outbound requests and redirects: user-supplied hosts or URLs need protection against internal, link-local, and cloud-metadata addresses, including DNS-rebinding. Redirect targets are validated against an allowlist.
 - Session and tokens: verify signature and algorithm server-side, reject `alg: none` and algorithm confusion, flag tokens, IDs, or secrets made with a non-cryptographic random source, flag missing session rotation on privilege change and missing rate limits on login and token endpoints.
 - Business logic and API abuse: read-then-write races without a lock or atomic op (TOCTOU, double-spend), later workflow steps reachable without earlier ones, client-controlled quantity, price, or payment fields, mass assignment onto protected fields, expensive or sensitive endpoints with no rate limit.
@@ -75,6 +75,11 @@ Score from what the attacker actually gains. A finding is capped, never upgraded
 - Blast radius limited to the acting user's own data: LOW at most, unless it breaks non-repudiation (deny an action or frame someone else) or affects other users or system stability.
 - Hygiene, not exploit (fragile, missing defense-in-depth, no traceable path): NIT or LOW.
 - Marginal capability (no meaningfully more access than their starting position or a legitimate path): MEDIUM or lower, however severe the mechanism looks.
+
+Within a cap, never above it:
+
+- Between two tiers, take the lower one.
+- Reach position orders the tiers: the same defect reachable before authentication, from one unsolicited request, rates above one only an authenticated peer can reach.
 
 CRITICAL is reserved for a concretely-traced path to remote code execution, full authentication or authorization bypass, or a full data breach, with no privileges and no user interaction. Anything needing privileges or interaction is HIGH at most. HIGH is a traced path to significant but bounded impact: cross-user or cross-tenant data access, privilege escalation from a low-privilege session, or a control bypass short of full compromise.
 
