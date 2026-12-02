@@ -39,7 +39,7 @@ A tailnet already locked down, or a run from `secure-me`, gets a recheck instead
 
 - Devices: new or unknown devices since the policy the user pastes in, devices not seen for 60 days, devices of other users and shared nodes.
 - Keys: devices with key expiry disabled, keys expiring within 30 days, old client versions against the latest release.
-- Tailnet Lock: on or off, and the trusted signing nodes still the user's own devices.
+- Tailnet Lock: on or off, and the trusted signing nodes still the user's own devices. The admin console refuses Tailnet Lock while device approval is on, so with device approval on, Tailnet Lock off is expected, not a finding. A tailnet of only the user's own devices keeps device approval, Tailnet Lock adds a signing step per device and disablement secrets to store, worth it once servers join.
 - Settings: device approval, user approval, admins, Funnel, exit nodes and subnet routes advertised or approved, compared with the pasted policy or listed as they stand without one.
 - Policy: the live policy against the pasted copy, every difference reported, the `tests` block still passing through the validate endpoint.
 
