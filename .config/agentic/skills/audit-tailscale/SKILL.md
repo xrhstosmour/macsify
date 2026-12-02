@@ -15,7 +15,7 @@ A report and a reviewed policy first, changes second. Every read is read-only. T
 - Read-only until the user approves. Show every policy change as a diff before applying it, with a plain summary.
 - Never ask for a secret in chat and never print one. API access is an OAuth client the user creates at `https://login.tailscale.com/admin/settings/oauth` with only two scopes, Policy File (read and write) and Devices Core (read). The user checks the scopes shown before generating the secret, and stores it in a password manager, an environment variable, or a file outside any repo. The agent reads it only through the shell, never echoes it, never writes it into a file or a command shown in the report. The token comes from `POST https://api.tailscale.com/api/v2/oauth/token` with `grant_type=client_credentials`, the credentials go in on standard input, never in arguments or logs.
 - Keep the policy's own header comments. Fetch it with `Accept: application/hujson` so comments survive, and keep the `ETag` of that response.
-- Privacy: no tailnet name, email, tailnet IP, device hostname, auth key, or OAuth value goes into a file, memory, PR, or shared message. Use roles and tags in anything saved. The saved policy file is the one exception, it needs the real `hosts` addresses to work, so it goes only where the user chooses, never into a repository, pull request, or shared note.
+- Privacy: no tailnet name, email, tailnet IP, device hostname, auth key, or OAuth value goes into a file, memory, PR, or shared message. Use roles and tags in anything saved. The saved policy file is the one exception, its tests name the owner's login, so it goes only where the user chooses, never into a repository, pull request, or shared note.
 - Explain in plain terms, the user is not a network engineer.
 - No `sudo`, no admin password. A check that needs root is reported as unchecked or the user runs it with the `! <command>` prefix.
 - Single-purpose commands, no compound one-liners, no `nc`, `tcpdump`, or tunnels.
@@ -39,7 +39,7 @@ A tailnet already locked down, or a run from `secure-me`, gets a recheck instead
 
 - Devices: new or unknown devices since the policy the user pastes in, devices not seen for 60 days, devices of other users and shared nodes.
 - Keys: devices with key expiry disabled, keys expiring within 30 days, old client versions against the latest release.
-- Tailnet Lock: on or off, and the trusted signing nodes still the user's own devices.
+- Tailnet Lock: on or off, and the trusted signing nodes still the user's own devices. The admin console refuses Tailnet Lock while device approval is on, so with device approval on, Tailnet Lock off is expected, not a finding. A tailnet of only the user's own devices keeps device approval, Tailnet Lock adds a signing step per device and disablement secrets to store, worth it once servers join.
 - Settings: device approval, user approval, admins, Funnel, exit nodes and subnet routes advertised or approved, compared with the pasted policy or listed as they stand without one.
 - Policy: the live policy against the pasted copy, every difference reported, the `tests` block still passing through the validate endpoint.
 
@@ -47,7 +47,7 @@ A finding that needs a policy change goes back to step 4 and Change safety. With
 
 ## 1. Inventory
 
-Without API access, use what the machine shows: `tailscale status`, `tailscale status --json`, `tailscale debug prefs` (check `RunSSH`, `AdvertiseRoutes`, `ExitNodeID`, `AdvertiseExitNode`, `ShieldsUp`, `CorpDNS`), `tailscale netcheck`, `tailscale serve status`, `tailscale funnel status`, and `tailscale version` against the latest release. With API access, fetch the policy (`GET /api/v2/tailnet/-/acl`) and devices (`GET /api/v2/tailnet/-/devices?fields=all`). Ask the user to download the policy from the admin console when there is no API client.
+Without API access, use what the machine shows. On a Mac with `/var/db/tailscaled`, the socket only root opens, so ask the user to run each command as `! sudo -k /Library/Tailscaled/tailscale --socket=/var/db/tailscaled/tailscaled.socket <command>`, never `sudo` yourself, `-k` keeps the password from carrying over to your own commands. Ask for these read-only commands only, never another: `tailscale status`, `tailscale status --json`, `tailscale debug prefs` (check `RunSSH`, `AdvertiseRoutes`, `ExitNodeID`, `AdvertiseExitNode`, `ShieldsUp`, `CorpDNS`), `tailscale netcheck`, `tailscale serve status`, `tailscale funnel status`, and `tailscale version` against the latest release. With API access, fetch the policy (`GET /api/v2/tailnet/-/acl`) and devices (`GET /api/v2/tailnet/-/devices?fields=all`). Ask the user to download the policy from the admin console when there is no API client.
 
 Report:
 
@@ -99,21 +99,22 @@ The skill ships no policy file on purpose, Tailscale's policy fields and syntax 
 
 - Fetch the live policy and the device list through the OAuth client, and read the current policy syntax from Tailscale's own documentation (`tailscale.com/kb`, the access control and grants pages) before writing a line. Use the field names the live policy and the docs use today, never from memory, and never keep a deprecated one such as the legacy `acls` list where `grants` are available.
 - Let the validate endpoint be the judge. A field it rejects is fixed from the docs, not guessed around. A `tests` block that fails stops the run.
-- Address names come from the device list, confirmed by the user. The non-root login name for SSH is asked, never guessed.
+- The owner's login and the non-root login name for SSH are asked, never guessed.
 - Roles and ports come from steps 2 and 3, not from a template. Write the design below in the current syntax.
-- Keep the saved copy private, it holds tailnet addresses.
+- Keep the saved copy private, it holds the owner's login.
 
 The design to express, adjust only with the user's approval:
 
-- `hosts` aliases for each personal device's address so tests do not depend on tag order, and one tag per role in `tagOwners`. A replaced device needs its alias address updated.
+- No rule or test names a device, no `hosts` aliases and no addresses, so a replaced laptop or phone needs no policy change. Personal devices are reached through `autogroup:member` and `autogroup:self`, tests use the owner's login as their identity. Personal devices are never tagged, a tagged device leaves `autogroup:self`, cannot use `check`, and loses key expiry. One tag per role in `tagOwners`.
 - Grants that allow only the mapped ports. SSH into tagged machines is `tcp:22` only.
 - Servers that only answer requests get internet access only.
 - Shared machines reach each other and the internet, never the user's devices.
 - Personal devices keep access to everything they own.
-- An `ssh` rule into tagged machines with action `check`, browser re-authentication every 12 hours by default, a custom period needs a higher plan, for `autogroup:nonroot` only. Root is refused on tagged machines. Between personal devices root may stay allowed behind the same check.
+- An `ssh` rule into tagged machines with action `check`, browser re-authentication every 12 hours by default, a custom period needs a higher plan, for `autogroup:nonroot` only. Root is refused on tagged machines. Between personal devices the same `check` rule, also for `autogroup:nonroot` only, root refused everywhere.
 - With Tailscale SSH on a machine, port 22 in the policy is served by Tailscale whatever port `sshd` uses. A plain `sshd` on another port needs that port in the grant for the tag, and skips the `check` re-authentication, so prefer Tailscale SSH on tagged machines.
-- A `tests` block with one accept test for every allowed port and deny tests proving each tag cannot reach the user's devices or another role, and an `sshTests` block with `check` for the allowed user and `deny` for root.
-- A comment header on the policy saying what it does, how an agent changes it, and that the live copy in the admin console wins over any local copy. Keep emails and secrets out of it.
+- A Mac serves Tailscale SSH only on the open-source `tailscaled`, `Tailscale.app` cannot (tailscale.com/kb/1193). Remote Login stays off there, so port 22 never opens on the local network. `! sudo -k launchctl print system/com.openssh.sshd`, run by the user, answering "could not find service" shows it off, without `sudo` it answers that on every Mac, `RunSSH` in `tailscale debug prefs` only shows Tailscale SSH on. `/var/db/tailscaled` owned by root with mode 700 keeps other `admin` processes from changing the settings. A `tailscale version` of `/Library/Tailscaled/tailscale` behind `brew list --versions tailscale` means `settings/tailscale.sh` was not rerun after an upgrade, so the daemon misses its fixes.
+- A `tests` block with one accept test for every allowed port from the owner's login and deny tests proving each tag cannot reach another role, and an `sshTests` block with `check` for the allowed user and `deny` for root. Tests cannot name a personal device without an address, so check by reading that no `grants` or `ssh` rule has a tag as its source into `autogroup:self` or `autogroup:member`.
+- A comment header on the policy saying what it does, how an agent changes it, and that the live copy in the admin console wins over any local copy. Keep secrets out of it, and no email except the owner's login the tests use.
 
 Validate with `POST /api/v2/tailnet/-/acl/validate`, or in the admin console's access controls editor when there is no API client. Show the diff against the saved policy and a plain summary, and wait for the approval.
 
@@ -147,4 +148,4 @@ Plain words, no emoji, no bold, no decorative dividers. Severity as serious, min
 - Compared with the last run, when the user has a previous report, otherwise say first run.
 - FLAGGED block for anything unchecked, owned by someone else, or needing a decision.
 
-Close out: remind the user to revoke the OAuth client and delete its password manager item when the work is done, and to keep the saved policy file out of any public repo, it holds private tailnet addresses in `hosts`.
+Close out: remind the user to revoke the OAuth client and delete its password manager item when the work is done, and to keep the saved policy file out of any public repo, its tests hold the owner's login.

@@ -48,8 +48,10 @@ end
 abbr ip "printf 'IPv4 (en0): %s\n' $(ipconfig getifaddr en0)"
 abbr wrip "witr --port"
 abbr wpi "witr --pid"
-if test -x /usr/local/bin/tailscale
+if command -q tailscale
     abbr tss "tailscale status"
+    abbr tso "tailscale up"
+    abbr tsc "tailscale down"
     abbr td "taildrop"
 end
 
