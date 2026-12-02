@@ -50,6 +50,8 @@ abbr wrip "witr --port"
 abbr wpi "witr --pid"
 if command -q tailscale
     abbr tss "tailscale status"
+    abbr tso "tailscale up"
+    abbr tsc "tailscale down"
     abbr td "taildrop"
 end
 
