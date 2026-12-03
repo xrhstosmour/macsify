@@ -82,6 +82,7 @@ Use the deploy, release and merge gating workflows from step 0.
 - Issues on the live release: add the release filter to the query.
 - Verify before reporting. A list returns issues with activity in the window, not only new ones. For each suspect read its first seen, count and last seen, and the release value of its events in the window. Print only the release value, other tags can carry user data. An issue that only hit older releases, or stopped before the deploy, is not from this change. Run the ancestor check from step 1 for each release the events show.
 - Old, recurring issues such as long-standing N+1 or timeout noise are background. Compare the true first seen date.
+- Schema errors, on every run: a migration deployed in the window can break code outside the diff, so the diff-based searches above never match it. Search each project for the database's unknown column and missing table messages with the same relative window. List the migrations between the old and the new release, `git log --first-parent --merges --format='%h %s' <old release>..<new release> -- <migrations directory>`, and search for the columns and tables each one adds, renames or drops. A schema error belongs to the PR that added its migration, not to the change being checked, unless they are the same PR. With read replicas, errors only on the releases that shipped the migration that stop within minutes point at replica lag, a deploy pipeline gap to report to the migration's author. Errors that go on are a bug in the migration or in the code that reads it.
 - Error tracker with no CLI or MCP in the session: give the user the search link and list it under "Not checked".
 
 ### 4. Logs and metrics
@@ -130,7 +131,7 @@ Turn the user's context and the diff into extra checks. Adapt as needed, and sta
 
 Answer first, plain words, no personal data.
 
-1. Verdict: one line, "nothing unusual" or "issue found".
+1. Verdict: one line, "nothing unusual" or "issue found". A schema error that belongs to another PR's migration does not change it, item 6 lists it with that PR's number, first and last seen, and whether it looks like replica lag.
 2. Context: what the user asked to focus on, one line.
 3. Tools: the list from step 0, reachable or not, one line.
 4. Window: merge time, release, checked until when, with the zone.
