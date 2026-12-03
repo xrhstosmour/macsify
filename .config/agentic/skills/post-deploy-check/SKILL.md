@@ -67,7 +67,10 @@ Use the deploy, release and merge gating workflows from step 0.
 
 - Runs in the window: `gh run list --workflow <file> --created ">=<window start ISO>" --limit 100 --json databaseId,status,conclusion,displayTitle,createdAt,url`. `--created` filters on the server, so a busy day does not push runs out of the list.
 - PRs deployed in the window: `git log --first-parent --merges --format='%h %s' <old release>..<new release>`, or the compare API for another repository, see the Command reference.
-- A failed deploy or release run is a finding for the change it deployed. A failed run on a PR branch only means that PR did not land. Two or more different PRs failing in a row point at the default branch or the pipeline, not one PR. `cancelled` is not a failure, runs behind a failed one are often cancelled. `in_progress` is pending.
+- A failed deploy or release run is a finding for the change it deployed. A failed run on a PR branch only means that PR did not land. `cancelled` is not a failure, runs behind a failed one are often cancelled. `in_progress` is pending.
+- Merge queue or gate failures, tie each failing test to a PR before blaming anyone. A test belongs to a PR when that PR's diff adds or changes it, its path mirrors a changed file, it loads a fixture or helper the diff changes, or its backtrace names a changed file. Apply this to every failing PR, not only the target.
+- In a merge queue each run is built on the runs ahead of it, so one PR's broken test fails every run stacked on it. Runs stacked on each other that fail on the same test count as one failure, the first. A test that belongs to no failing PR and fails in two or more runs not stacked on each other points at the default branch or the pipeline. The tie test misses some changes, such as configuration, translations or schema dumps, so a passing run between the target's merge and those failures clears the target.
+- A run that stops at its first failure did not run the tests after it, so a stopped run with no failure tied to the target does not show there is none, list it under "Not checked".
 - For a failed run name the failed job and step: `gh run view <id> --json jobs --jq '.jobs[] | select(.conclusion == "failure") | {name, url}'`. Read `--log-failed` only to tell a flaky step from a real one, never paste it.
 - Open CI/CD issues created in the window, titles and numbers only: `gh issue list --state open --search "created:>=<date> ci OR cd OR deploy OR pipeline OR build OR flaky in:title,body" --json number,title,url`.
 - No CI/CD configuration found: list it under "Not checked".
@@ -131,7 +134,11 @@ Turn the user's context and the diff into extra checks. Adapt as needed, and sta
 
 Answer first, plain words, no personal data.
 
-1. Verdict: one line, "nothing unusual" or "issue found". A schema error that belongs to another PR's migration does not change it, item 6 lists it with that PR's number, first and last seen, and whether it looks like replica lag.
+1. Verdict: one line that starts with one of three words, so the reader sees the outcome first:
+   - "Clear": nothing unusual.
+   - "Watch": a suspect issue whose events also come from releases without the change, or with 5 or fewer events all on releases with the change, a metric hour 10% or more off both baselines with no step at the deploy, a failed gate run of the target PR, a test tied to the target failing for one other PR, a test that points at the default branch, a check that applies and failed, or a deploy that is not verifiable.
+   - "Issue": a suspect issue with more than 5 events all on releases with the change, or whose event count at least doubles across the deploy with more than 5 events after it, a step in the metric at the deploy of 10% or more against both baselines after pro-rating, or a test tied to the target failing for two or more different PRs, stacked runs counting once.
+   - A finding that matches both "Watch" and "Issue" is "Issue". A check skipped by design or that does not apply goes under "Not checked" and does not change the verdict. A schema error that belongs to another PR's migration does not change it either, item 6 lists it with that PR's number, first and last seen, and whether it looks like replica lag.
 2. Context: what the user asked to focus on, one line.
 3. Tools: the list from step 0, reachable or not, one line.
 4. Window: merge time, release, checked until when, with the zone.
@@ -142,7 +149,7 @@ Answer first, plain words, no personal data.
 9. Not checked: tools without access, short window, paths not exercised with the flags off.
 10. Follow-up: from the tools found in step 0, one line each with the exact query or link when you can build one. Offer to run the ones you can. With flags off, offer a single re-run once they are turned on.
 
-For "my PRs today", open with a table of PR, repository, merged at local time, live yes or no, and verdict, then one block per repository with items 4 to 10. The top verdict is "issue found" when any PR has one.
+For "my PRs today", open with a table of PR, repository, merged at local time, live yes or no, and verdict, then one block per repository with items 4 to 10. The top verdict is the worst of the PRs. A PR merged but not live yet shows as pending and is left out of the worst.
 
 If you find something: give the link, first event time, release, user count, and whether it is tied to the change. Do not fix it, tell the owner.
 
@@ -161,9 +168,10 @@ On a busy day one check is not enough. At the end of a manual run, offer to repe
 
 - The window starts at the previous run, not at the merge. Keep from the previous report the live release, the PRs already checked and the issue IDs already judged unrelated, and do not report those again.
 - Find the live release as in step 1. A new one means a new deploy, so list the PRs in it as in step 2 and check each against the diff, the tracker and CI/CD.
-- Report only what changed. With nothing new, one line: "nothing new since HH:MM", with the live release, the pending runs and the metric trend. Give the full report only when something is found.
+- Report only what changed, but the verdict is the current state, not the change since the previous run. It stays "Watch" or "Issue" while a finding from an earlier run is still open or a check that applies still fails. A finding closes when its issue has no new events for an hour, the gate has a green run of a later PR, or the metric hour is back within 10% of both baselines.
+- With nothing new, one line: "<verdict>, nothing new since HH:MM", naming any open finding, with the live release, the pending runs and the metric trend. Give the full report only when a new finding appears or the verdict changes.
 - Add the metric table only when an hour deviates 10% or more from both baselines, or shows a step at a deploy time, after pro-rating.
-- The last run of the day ends with one line on the whole day: deploys checked, issues found, CI/CD failures.
+- The last run of the day ends with one line on the whole day, starting with the worst verdict of the day: deploys checked, issues found, CI/CD failures.
 
 ## Command reference
 
