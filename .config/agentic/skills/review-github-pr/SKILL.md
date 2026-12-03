@@ -280,7 +280,7 @@ Description: {pr_description}
 {review_threads_or_omit_if_none}
 ```
 
-All agents run in parallel. Wait for every one to complete before proceeding.
+All agents run in parallel. Wait for every one to complete before proceeding: never end your turn or return a report while a specialist or the verifier is still running, a background one finishes in a later turn that never comes once you have returned. When a completion notice has not arrived yet, keep waiting for it, and only then synthesize.
 
 ## Verify findings
 
