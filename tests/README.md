@@ -28,4 +28,5 @@ Plain `bash` tests, all run by `.github/workflows/lint.yml` next to the `shellch
 - `arrange-displays.sh`: `displays/arrange_displays.sh` runs the compiled placer only when no external keyboard is connected, and does nothing before it is compiled. The placer's geometry is checked by hand.
 - `speed-log.sh`: the `audit-home-network` weekly speed log writes no address, logs a failed measurement as failed, and notifies only after three measured weeks below half the contracted download.
 - `syncthing.sh`: `settings/syncthing.sh` reads the API key and a loopback GUI URL out of `config.xml`, and sends the hardening with the key in a header and the body on standard input.
+- `tailscale-awake.sh`: `ssh_verdict` in `settings/tailscale-awake.sh` reports a rule that allows root or uid 0, skips the browser sign-in or lets any device in, reports a shape it cannot read as unknown, and keeps a `check` rule with the phone's passed sign-in safe, so the awake daemon never locks the phone out.
 - `dock.sh`: which `Dock` is Apple's default and where missing applications go. It needs macOS and skips on the `Linux` runner, so run it locally after a `Dock` change.

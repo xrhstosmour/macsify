@@ -160,7 +160,8 @@ trap disable_ssh EXIT
 log_info "Turning on Tailscale SSH..."
 tailscale_root set --ssh
 
-# Tailscale's default policy lets your own devices log in as root, so SSH stays off until the policy refuses it.
+# Tailscale's default policy lets your own devices log in as root, so SSH stays off until the policy refuses it, and
+# until every rule asks for the browser sign-in of a `check` rule and names the devices it lets in.
 # The rule lives in the awake script, which keeps checking after this run, so its root owned copy goes in first.
 awake_changed=false
 if install_root_file "$TAILSCALE_SCRIPT_DIRECTORY/tailscale-awake.sh" "$ROOT_DIRECTORY/tailscale-awake.sh" 755; then awake_changed=true; fi
@@ -175,6 +176,8 @@ done
 if [ "$ssh_verdict" != "safe" ]; then
     if [ "$ssh_verdict" = "root" ]; then
         log_warning "The tailnet policy lets devices log in as root, Tailscale SSH stays off, fix it with '/audit-tailscale' and rerun."
+    elif [ "$ssh_verdict" = "open" ]; then
+        log_warning "The tailnet policy lets devices in without the browser sign-in or lets any device in, Tailscale SSH stays off, fix it with '/audit-tailscale' and rerun."
     else
         log_warning "Could not read the tailnet SSH policy, Tailscale SSH stays off, check it with '/audit-tailscale' and rerun."
     fi
