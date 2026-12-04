@@ -18,8 +18,7 @@
   "bashOutputMaxChars": 20000,
   "env": {
     "CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS": "200000",
-    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet",
-    "CLAUDE_CODE_EXPERIMENTAL_CODE_MODE": "1"
+    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
   },
   "cleanupPeriodDays": 90,
   "autoMemoryEnabled": true,
