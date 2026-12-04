@@ -15,6 +15,7 @@
   "autoUpdatesChannel": "stable",
   "autoCompactWindow": 200000,
   "idleCompaction": true,
+  "bashOutputMaxChars": 20000,
   "env": {
     "CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS": "200000",
     "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet",
@@ -308,15 +309,6 @@
       }
     ],
     "PreToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash ~/.config/agentic/hooks/bash-output-cap.sh"
-          }
-        ]
-      },
       {
         "matcher": "WebFetch",
         "hooks": [
