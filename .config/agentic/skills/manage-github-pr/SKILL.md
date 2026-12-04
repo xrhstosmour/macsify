@@ -106,6 +106,8 @@ If matches found, stop immediately. Warn the user that secrets may be staged.
 
 Find the project's lint, typecheck, and test commands, check `package.json` scripts, a `Makefile`, `justfile`, CI config, project skills, or `AGENTS.md`/`CLAUDE.md` for the actual commands, they vary per project and language. Run lint and typecheck, and only the targeted tests for the changed files. If the project runs its tests in a CI pipeline, leave the full suite to it, per `standards.md`.
 
+Then walk the Self-Critique list in `standards.md` item by item against the diff: list the variants for every changed branch and check each, and check each sentence the diff adds to a doc or a comment against the code. Fix what fails before the preview.
+
 If any fail, stop and present the failure. Do not proceed without the user's approval.
 
 #### 2.10 Merge conflict preview
@@ -249,7 +251,7 @@ Body:
 ...
 ```
 
-State in the preview that after the PR is created it is prepared for review (fix failing checks, rebase onto `<base>`, autosquash, push with lease, trigger CI), so the one approval covers create and prepare, except a check fix or a conflict resolution, which the prepare skill asks about itself, see step 11. In a public repository, check the title, body, branch and commit messages against Public configuration in `~/.config/agentic/instructions/privacy.md` before the preview, and replace each work name with a generic example. Get explicit approval before proceeding. If the user wants changes, iterate on Phase 4.
+State in the preview that after the PR is created it is prepared for review (fix failing checks, rebase onto `<base>`, autosquash, push with lease, trigger CI), so the one approval covers create and prepare, except a check fix or a conflict resolution, which the prepare skill asks about itself, see step 11. Check each claim of the body against the diff before the preview, what it says stays untouched and which cases it says change. In a public repository, check the title, body, branch and commit messages against Public configuration in `~/.config/agentic/instructions/privacy.md` before the preview, and replace each work name with a generic example. Get explicit approval before proceeding. If the user wants changes, iterate on Phase 4.
 
 ### 7. Push
 
