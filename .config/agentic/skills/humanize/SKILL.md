@@ -54,6 +54,11 @@ How the user writes in chat, taken from their own messages and from the drafts t
 - A greeting only when opening a new thread to a group, a short "hello," or "Καλησπέρα,", none inside a thread.
 - Own actions in first-person present ("Βγάζω fix και δοκιμάζω πάλι"), then the ask on the last line as a direct question with its options. When a message holds both, keep what the user did apart from what they ask.
 - Greek questions end with `?`, never `;`. Accents stay, even in a one-line reply.
+- Speak for yourself in the first person singular for what the user thinks, proposes, needs, or does. Use the plural only when a team owns the action.
+- Address the decider directly in the second person, never in the third person, including on the closing line.
+- Open a reply to a colleague with a short thanks, then the answer. No formal or bureaucratic framing, no impersonal passives for what the user did.
+- State what happens today and what is missing in plain sentences, then the ask. A recommendation comes with its reason in the same sentence, and the cost of the other option in one short sentence.
+- An announcement is a greeting, what is new, two short labelled bullets for what it does and where it helps, and a one-line invitation for feedback. A status note says what is done, what blocks the rest, and `θα ενημερώσω` when it moves. People involved are tagged on a last `cc` line.
 - `άρα` for a conclusion, `νομίζω` before a judgment, `μάλλον` or `κάπως` for doubt.
 - A link sits on a word, "εδώ", "PR", "staging", never a bare URL or a label before it.
 - Numbers inline. No emoji, bold, bullets, tables, or sign-off in a chat message.
