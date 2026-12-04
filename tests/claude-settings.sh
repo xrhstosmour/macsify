@@ -86,11 +86,6 @@ expect_rule deny 'Bash(*green-github-prs-watcher/pushed*)' present
 expect_rule deny 'Bash(*XDG_CACHE_HOME=*)' present
 # `rg --pre` runs any command, so `rg` stays prompted.
 expect_rule allow 'Bash(rg *)' absent
-# Code Mode is turned on in user settings only, project settings cannot, and Herdr's resume replays no environment, so a session resumes in Code Mode only while this stays on.
-if ! jq -e '.env.CLAUDE_CODE_EXPERIMENTAL_CODE_MODE == "1"' "$SETTINGS_FILE" >/dev/null; then
-  echo "FAIL: CLAUDE_CODE_EXPERIMENTAL_CODE_MODE in env should be \"1\""
-  failures=$((failures + 1))
-fi
 # A guard that crashes must refuse the fetch, unset lets a failed hook go on to the permission checks.
 if ! jq -e '[.hooks.PreToolUse[].hooks[] | select(.command | contains("webfetch-guard.sh"))] | length > 0 and all(.onFailure == "block")' "$SETTINGS_FILE" >/dev/null; then
   echo "FAIL: the webfetch-guard.sh hook should set onFailure to block"

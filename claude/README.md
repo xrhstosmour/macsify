@@ -21,11 +21,10 @@ On the personal profile only, it installs Apple's `xcode` plugin with `claude pl
 
 ## Code Mode
 
-`settings.json` turns on the experimental Code Mode (code.claude.com/docs/en/code-mode) with `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE` in `env`, since Claude Code ignores it in project settings. It needs Claude Code 2.1.323 or later, an older one starts without it. Hooks behave on calls from code from 2.1.329.
+Off since 2026-12-04. On Claude Code 2.1.332, a subagent that bans `REPL`, started from a Code Mode session, gets every MCP tool schema inline, about 360K tokens before its first turn, and fails on autocompaction. Without Code Mode it starts at about 30K. Before turning it back on with `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE` in `env` of `settings.json`, check that a subagent's first turn stays small on that release.
 
-- A Code Mode session resumes only with the variable on. The `Herdr` resume replays flags, not the environment, so it relies on this global setting.
-- Remote Control and Claude in Chrome do not work inside Code Mode. Code Mode wins on every machine, so `remoteControlAtStartup` stays off, remote access to agents goes through the `Herdr` phone app over Tailscale SSH instead, see Tailscale SSH in `setup/README.md`.
-- Every subagent with `disallowedTools` also bans `REPL`, the tool that runs the code. The docs do not say a subagent's ban binds the calls its code makes, so code could reach `Bash`, `Edit` or `Agent` past it. Lift the ban, `Explore` first, only after a banned call from code in that subagent is refused.
+- Remote Control does not work inside Code Mode, which is why `remoteControlAtStartup` is off.
+- The subagents keep their `REPL` ban, since code in a subagent could reach a banned tool past it. Lift it, `Explore` first, only after a banned call from code is refused.
 
 ## `Explore` override
 
