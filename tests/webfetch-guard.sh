@@ -57,7 +57,7 @@ check "https://blog.example.com/learn-grafana" allow
 check "https://github.com.example.com/owner" allow
 check "https://notgithub.com/owner" allow
 
-# The plugin also caps `bash` output like `bash-output-cap.sh` does. It keeps the first and last halves around an elision line naming a file with the full output, a cut inside a multi-byte character at either end drops it whole, and a command that asks for the full output passes untouched.
+# The plugin also caps `bash` output. It keeps the first and last halves around an elision line naming a file with the full output, a cut inside a multi-byte character at either end drops it whole, and a command that asks for the full output passes untouched.
 capped=$(node --input-type=module -e "
   const { readFileSync, rmSync } = await import('node:fs');
   const { dirname } = await import('node:path');
