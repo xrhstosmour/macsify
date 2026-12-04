@@ -30,7 +30,7 @@ Don't flag a test just for looking similar, verify it protects a distinct contra
 
 ## Mutation Check
 
-Optional, run it when a test's value is in doubt, not by default. Break only the production code the test covers, in a scratch worktree per the Worktrees rule in `versioning.md`, never the user's checkout, run that single test, then remove the worktree. Label each test:
+Required for the regression spec of a bug fix, it must come out PROVEN before the push. Otherwise optional, run it when a test's value is in doubt. Break only the production code the test covers, in a scratch worktree per the Worktrees rule in `versioning.md`, never the user's checkout, run that single test, then remove the worktree. Label each test:
 
 - PROVEN: it fails for the intended reason.
 - VACUOUS: it still passes, treat it as a junk test.
