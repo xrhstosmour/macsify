@@ -38,7 +38,7 @@ A bad policy can lock the user out of their own devices. These rules override sp
 A tailnet already locked down, or a run from `secure-me`, gets a recheck instead of steps 2 to 5. Read-only, same rules:
 
 - Devices: new or unknown devices since the policy the user pastes in, devices not seen for 60 days, devices of other users and shared nodes.
-- Keys: devices with key expiry disabled, keys expiring within 30 days, old client versions against the latest release.
+- Keys: devices with key expiry disabled, keys expiring within 30 days, old client versions against the latest release. A client before 1.106 falls back to the classic WireGuard handshake with every peer, so its traffic has no post-quantum protection, `hybrid-pq` in `tailscale status --verbose` shows the peers that have it (tailscale.com/blog/pqc-key-exchange, verified 2026-12-08).
 - Tailnet Lock: on or off, and the trusted signing nodes still the user's own devices. The admin console refuses Tailnet Lock while device approval is on, so with device approval on, Tailnet Lock off is expected, not a finding. A tailnet of only the user's own devices keeps device approval, Tailnet Lock adds a signing step per device and disablement secrets to store, worth it once servers join.
 - Settings: device approval, user approval, admins, Funnel, exit nodes and subnet routes advertised or approved, compared with the pasted policy or listed as they stand without one.
 - Policy: the live policy against the pasted copy, every difference reported, the `tests` block still passing through the validate endpoint.
@@ -47,7 +47,7 @@ A finding that needs a policy change goes back to step 4 and Change safety. With
 
 ## 1. Inventory
 
-Without API access, use what the machine shows. On a Mac with `/var/db/tailscaled`, the socket only root opens, so ask the user to run each command as `! sudo -k /Library/Tailscaled/tailscale --socket=/var/db/tailscaled/tailscaled.socket <command>`, never `sudo` yourself, `-k` keeps the password from carrying over to your own commands. Ask for these read-only commands only, never another: `tailscale status`, `tailscale status --json`, `tailscale debug prefs` (check `RunSSH`, `AdvertiseRoutes`, `ExitNodeID`, `AdvertiseExitNode`, `ShieldsUp`, `CorpDNS`), `tailscale netcheck`, `tailscale serve status`, `tailscale funnel status`, and `tailscale version` against the latest release. With API access, fetch the policy (`GET /api/v2/tailnet/-/acl`) and devices (`GET /api/v2/tailnet/-/devices?fields=all`). Ask the user to download the policy from the admin console when there is no API client.
+Without API access, use what the machine shows. On a Mac with `/var/db/tailscaled`, the socket only root opens, so ask the user to run each command as `! sudo -k /Library/Tailscaled/tailscale --socket=/var/db/tailscaled/tailscaled.socket <command>`, never `sudo` yourself, `-k` keeps the password from carrying over to your own commands. Ask for these read-only commands only, never another: `tailscale status`, `tailscale status --verbose`, `tailscale status --json`, `tailscale debug prefs` (check `RunSSH`, `AdvertiseRoutes`, `ExitNodeID`, `AdvertiseExitNode`, `ShieldsUp`, `CorpDNS`), `tailscale netcheck`, `tailscale serve status`, `tailscale funnel status`, and `tailscale version` against the latest release. With API access, fetch the policy (`GET /api/v2/tailnet/-/acl`) and devices (`GET /api/v2/tailnet/-/devices?fields=all`). Ask the user to download the policy from the admin console when there is no API client.
 
 Report:
 
@@ -56,7 +56,7 @@ Report:
 - Exit nodes, subnet routers, and routes that were advertised but are not approved.
 - Whether Funnel is enabled, and whether anything uses it.
 - Tailscale SSH on or off per device, and who may use it.
-- Key expiry: devices with key expiry disabled, and old client versions.
+- Key expiry: devices with key expiry disabled, and old client versions, a client before 1.106 has no post-quantum handshake.
 - Tailnet settings to ask the user to read in the admin console: device approval, user approval, MagicDNS and the DNS servers, shared nodes, and who the admins are.
 
 Ask the user for the local copy of the policy, if they kept one, and compare it with the live policy. They differ more often than expected, the live one wins, report every difference and never overwrite the live policy with the copy. Then audit the live policy against the ground rules: untagged servers, a tag that can reach a personal device, a grant wider than the mapped ports, `ssh` rules that allow root on tagged machines, missing tests, and tags nobody uses.
