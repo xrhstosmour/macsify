@@ -15,6 +15,7 @@ Written 2026-11-08 from general knowledge, not yet verified against each source,
 - SSH and signing keys in the password manager's SSH agent or on a hardware key, not as files under `~/.ssh`. Ask before reading `~/.ssh`, the `claude/settings.json` deny rules block it on purpose, the user can list it with `! ls -la ~/.ssh` and paste the names only.
 - A key file on disk is a finding unless it has a passphrase and a reason.
 - Old keys registered on GitHub, servers and cloud accounts are removed.
+- Post-quantum: `ssh -V` at OpenSSH 10.0 or later uses a post-quantum key exchange by default. A "connection is not using a post-quantum key exchange algorithm" warning on connect names a server to update, not a key to replace. Do not replace keys for quantum reasons until OpenSSH ships a post-quantum signature key type, verified 2026-12-08 against `openssh.org/pq.html`.
 
 ## Tokens and cloud accounts
 
