@@ -76,7 +76,7 @@ Comments and posts people read outside the terminal, on Phabricator, GitHub, and
 - One section per subject, a bold label with a colon naming the subject, and a divider between sections. A message with one subject has no label and no divider. In Slack, bold is `*label*` and a blank line replaces the divider, Slack has none.
 - Bullets under the label, one idea per bullet, plain sentences, concrete numbers and dates, the reason right after the fact.
 - Link the task or PR a fact comes from inline, next to the fact.
-- A decision someone has to make goes in its own `**QUESTION**:` line at the end of its section, one or two sentences of context, a direct question with the options, the recommended one first with its reason, then a mention of who decides.
+- A decision someone has to make comes after one or two sentences of context, as a direct question with the options, the recommended one first with its reason, then a mention of who decides. It goes in its own `**QUESTION**:` line at the end of its section only in an English message with more than one bullet-style question. A single question, or any question in a Greek message, is a plain last sentence with no label.
 - Write for someone who was not in the room, no internal jargon or code names.
 - Run any draft the user will send or post as their own, a message, email, comment, or bullets, through the `humanize` skill before showing it.
 

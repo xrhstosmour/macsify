@@ -15,7 +15,7 @@ description: >
 ## When to use
 
 - Text the user hands over and wants to sound less generated, in English or Greek, pasted or in a named file.
-- A draft the user will send or post under their own name, a reply, message, email, chat post, comment, announcement, or a bullet list to share. Write the draft first, run it through Steps 2 to 6 before showing it, and return it in embedded mode. The style rules of `communication.md` win over the checklist, and a format set by a skill or by Posted messages in `communication.md`, section labels, dividers, the question line, stays, humanize the prose inside it.
+- A draft the user will send or post under their own name, a reply, message, email, chat post, comment, announcement, or a bullet list to share. Write the draft first, run it through Steps 2 to 6 before showing it, and return it in embedded mode. The style rules of `communication.md` win over the checklist, and a format set by a skill or by Posted messages in `communication.md`, section labels, dividers, stays, humanize the prose inside it. The question line is the exception, "The user's voice" says when it applies.
 
 Not for: translating between languages, summarizing, or rewriting Claude's own live chat replies, `~/.config/agentic/instructions/communication.md` already governs that, except the Message footer it defines, which this skill checks.
 
@@ -52,13 +52,19 @@ How the user writes in chat, taken from their own messages and from the drafts t
 - Point back with a short noun phrase, never by repeating the full description.
 - A one-line reply starts lower case and has no closing period. A longer message uses capitalized sentences with periods, one per line.
 - A greeting only when opening a new thread to a group, a short "hello," or "Καλησπέρα,", none inside a thread.
-- Own actions in first-person present ("Βγάζω fix και δοκιμάζω πάλι"), then the ask on the last line as a direct question with its options. When a message holds both, keep what the user did apart from what they ask.
+- Own actions in first-person present ("Βγάζω fix και δοκιμάζω πάλι"), then the ask on the last line, before a closing apology if there is one, as a direct question with its options. When a message holds both, keep what the user did apart from what they ask.
 - Greek questions end with `?`, never `;`. Accents stay, even in a one-line reply.
 - Speak for yourself in the first person singular for what the user thinks, proposes, needs, or does. Use the plural only when a team owns the action.
 - Address the decider directly in the second person, never in the third person, including on the closing line.
 - Open a reply to a colleague with a short thanks, then the answer. No formal or bureaucratic framing, no impersonal passives for what the user did.
 - State what happens today and what is missing in plain sentences, then the ask. A recommendation comes with its reason in the same sentence, and the cost of the other option in one short sentence.
 - An announcement is a greeting, what is new, two short labelled bullets for what it does and where it helps, and a one-line invitation for feedback. A status note says what is done, what blocks the rest, and `θα ενημερώσω` when it moves. People involved are tagged on a last `cc` line.
+- To another team in Greek, address them in the plural second person, polite and plain, `σας`, `μπορείτε`.
+- Say the cause in one sentence first, with the link to the change on a word, then what you see, then the ask. Share a finding the reader did not request with `Αν βοηθάει`.
+- A list of records goes one per line, each ID a link to its own page, the ID as the link text, no label before it.
+- Ask as a question, `μπορείτε να ... ώστε να ...?`, never as an instruction or a suggestion, and name the outcome after `ώστε`.
+- When the user's own change caused the problem, one short apology line closes the message, after the ask.
+- A Greek message never has a `**QUESTION**:` label, the ask is the plain last line. In English the label appears only when the message holds more than one bullet-style question, and a single question stays a plain sentence.
 - `άρα` for a conclusion, `νομίζω` before a judgment, `μάλλον` or `κάπως` for doubt.
 - A link sits on a word, "εδώ", "PR", "staging", never a bare URL or a label before it.
 - Numbers inline. No emoji, bold, bullets, tables, or sign-off in a chat message.
