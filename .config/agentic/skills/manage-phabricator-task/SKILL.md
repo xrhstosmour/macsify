@@ -3,9 +3,10 @@ name: manage-phabricator-task
 description: >
   Create and edit Phabricator tasks via the Phabricator MCP server: new tasks, or
   updating status, title, description, owner, priority, tags, workboard column, or
-  subscribers. Also posts stakeholder status updates. Use when the user mentions
-  Phabricator or "phab" with create, update, reassign, close, tag, move, or status
-  update on a task.
+  subscribers. Also posts stakeholder status updates, links umbrellas to roadmap
+  goals and KPIs, and fixes tasks a board report flags as missing something. Use
+  when the user mentions Phabricator or "phab" with create, update, reassign,
+  close, tag, move, or status update on a task, or pastes a list of flagged tasks.
 ---
 
 # Manage Phabricator Task
@@ -47,7 +48,7 @@ Some workflows use four tracking categories per task. Nothing is stored, ask fre
 1. Umbrella/roadmap tag: marks a task big enough for a roadmap view.
 2. Later/parked tag: real work not being picked up yet.
 3. Domain tag: exactly one per task, chosen from domain-shaped tags in use. Never two, if asked, make the user pick one.
-4. Due/launch date: the real field, not a tag. Only relevant within about three weeks, tell the user about a date outside that window instead of silently accepting it.
+4. Due/launch date: the real field, not a tag. Only relevant within about three weeks, tell the user about a date outside that window instead of silently accepting it. An umbrella's KPI date is exempt, see "Umbrella tasks".
 
 Apply this model only when the user names one of these categories or a workboard column, or when candidate tags look domain, umbrella, or later shaped. If unclear, ask once at the start of creation: "Does this task track by domain/umbrella/later tags?" A no, or no signal, means the plain single-tag flow in step 1.
 
@@ -63,9 +64,16 @@ Present the list with "or something else", ask which role each plays (domain, um
 An umbrella is a normal task carrying the umbrella tag. "Parent task" with no TID given means create one. With an existing TID, that is the "Parent task: TID" field, a different meaning.
 
 - Owner is a hard requirement when the umbrella tag is applied. At the step 5 preview, if owner would be unset, stop and say why, an unowned umbrella vanishes from every downstream view.
-- Title format `☂️ Name`, or `☂️ <flag emoji> Name` for a specific market or region. A default suggestion, show the drafted title and confirm.
+- Title emoji and umbrella tags come from the user's own umbrellas, never from this file. Find them with `pha_task_search_advanced(assigned=[<self PHID>], has_subtasks=true, include_projects=true, order="newest")`, copy the leading emoji of their titles, and read their tags with `pha_project_search(phids=[...])`. Keep only results that carry a tag whose description says it marks an umbrella. A tag whose description says it marks an umbrella, a goal-linked umbrella, or a standing umbrella goes preselected into the candidate list of "Tag model", copied from an umbrella of the same kind, and the user still confirms it. The team or board tag is still asked per step 1. Show the drafted title and tags and confirm.
+- With no umbrella found, suggest `☂️ Name`, or `☂️ <flag emoji> Name` for a specific market or region, and ask which tag marks an umbrella.
+- Goal header, when the team links umbrellas to a roadmap or planning tool: the description opens with two lines, then a blank line, then the rest.
+  - `<Label>: <url>`, the roadmap item's URL. The label is the tool's name as the team writes it, copy it from an existing umbrella.
+  - `KPI: <what moves>, from <baseline> to <target>, by <date>`, one short line a skimming reader catches, like `KPI: Orders delivered on time, from 57% to 85% every week, by 31 Dec`. The long form stays in the roadmap tool.
+  - Read the URL, baseline, target, and date from the roadmap tool when one is connected, never invent them. A roadmap item with no KPI linked gets the line from its stated hypothesis, and the user confirms it. On an existing umbrella, prepend the header and keep the rest of the description as it is.
+- Due date on an umbrella with a goal header is the KPI date, not today, also in the batch flow and the creation steps below.
+- Every non-umbrella task hangs under an umbrella when the board works that way. Work that belongs to no roadmap item goes under the board's standing umbrellas, like one for everyday requests and one for bugs, which carry no goal header. Find them on the board by the tag that marks a standing umbrella, never create a second one.
 - File real work as subtasks: `pha_task_update_relationships(task_id=<child PHID>, relationship_type="parent", target_ids="<umbrella PHID>")`. The tool doesn't say which side becomes parent, so the direction is inferred. Right after, re-fetch the child with `pha_task_get(task_id=<numeric ID>)` and check the live response for the parent relationship before reporting success. If it isn't clear, say so and ask the user to check in Phabricator.
-- An umbrella plus several children in one request: gather shared fields once (domain tag, assignee, uniform due date, default today), show one combined preview, take one confirmation for the set, still ask titles and descriptions per child. Create the umbrella first, then each child, linking it as you go.
+- An umbrella plus several children in one request: gather shared fields once (domain tag, assignee, uniform due date, default today, the umbrella keeps its KPI date), show one combined preview, take one confirmation for the set, still ask titles and descriptions per child. Create the umbrella first, then each child, linking it as you go.
 
 ## Workboard columns
 
@@ -92,6 +100,16 @@ A distinct, opt-in action, not a generic comment. Some workflows rely on the lit
 
 `pha_task_search_advanced(assigned=["<username>"], limit=1)` resolves usernames server-side, read `ownerPHID` off the first result. Use it for subscribers and non-self assignees. If empty, that person never owned a task, ask for their `PHID-USER-...` or have the user add them after creation.
 
+## Fix flagged tasks
+
+A board report or a teammate may list tasks missing something, like no umbrella, no date, no KPI, no roadmap link, or no update this week. Fix them in one pass:
+
+1. Fetch every listed task with `pha_task_get` and read the gap from the live task, not from the report alone, the report can be stale.
+2. For each gap, find the value: the parent from the board's umbrellas, the roadmap URL and KPI from the roadmap tool, the status from the task's PRs and comments. Ask the user only for what no source answers, like which umbrella or which date.
+3. Show one preview per task, the parent, the due date, and the goal header. Draft an `Update:` only for a task the report flags as missing one, one per umbrella, posted per "Status update comment". Apply all of it after one approval.
+4. Verify each task with `pha_task_get` again, the parent link, the first two description lines, the due date, and the `Update:` on the umbrella it was posted to.
+5. A roadmap field outside Phabricator, like an overdue target date, changes only through the roadmap tool and only when the user may edit that item. Otherwise name its owner and draft a short message to them with links to the item, the tasks, and the PRs.
+
 ## Task creation workflow
 
 ### 1. Gather required fields
@@ -106,8 +124,8 @@ Ask all at once in a single message. Priority and status are not asked, they def
 - Description: generate from git? y/n.
 - Assignee: default self, resolved with `pha_user_whoami`, or another username per "Resolve a username to a PHID".
 - Subscribers: usernames.
-- Due date: default today's date when the user gives none, any format, normalize to `YYYY-MM-DD`.
-- Parent task: TID.
+- Due date: default today's date when the user gives none, the KPI date for an umbrella with a goal header, any format, normalize to `YYYY-MM-DD`.
+- Parent task: TID. Required when the board has standing umbrellas, offer the board's umbrellas, the standing ones included, as candidates.
 - Reference links.
 - Board column: when the tag is a board with more than one visible column, see "Workboard columns", default stays in the board's default column.
 
@@ -148,7 +166,7 @@ Priority:    <priority>, default normal
 Assignee:    <username>, default self, required when the umbrella tag is set
 Subscribers: <usernames>, or none
 Status:      <status>, default inprogress
-Due date:    <date>, default today
+Due date:    <date>, default today, the KPI date for an umbrella
 Column:      <board column>, or the board's default
 Parent:      T<id>
 
