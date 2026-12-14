@@ -199,7 +199,7 @@ All personal profile only and manual only, never loaded by the model on its own,
 
 | Skill | Command | Purpose |
 | ----- | ------- | ------- |
-| `manage-phabricator-task` | `/manage-phabricator-task` | Create and edit Phabricator tasks via the official `Phabricator MCP` server, including tag and workboard-column conventions for boards that use them |
+| `manage-phabricator-task` | `/manage-phabricator-task` | Create and edit Phabricator tasks via the official `Phabricator MCP` server, including tag and workboard-column conventions for boards that use them, umbrella goal headers with a KPI line, and fixes for tasks a board report flags |
 
 ### Tool Skills, auto-triggered by topic
 
