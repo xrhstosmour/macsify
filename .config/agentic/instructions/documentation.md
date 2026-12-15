@@ -10,6 +10,7 @@
   - Decision record, a non-obvious decision: keep it, move it to the project's ADR folder only when one exists.
 - A business claim carries a status and a date. Say whether it is verified in code, naming the code, stated by the business, naming the task, or open. Stated and open claims get a last verified date so someone can re-check them. This applies to business rules only, not to every sentence.
 - Documents are for humans. Short, readable, no fluff, if we cannot understand it, that is a bug. Cut before adding.
+- No `**bold**` in a file an agent reads, instructions, skills, agents, `AGENTS.md`, `CLAUDE.md` and READMEs. It costs tokens on every load and an agent reads the line the same without it. Bold stays only inside a template of output a skill defines, such as a PR body or a review report.
 - Markdown documents also say what the code does and where it lives, just enough that an agent or a colleague finds it before searching.
 
 ## Tests
