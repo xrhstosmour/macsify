@@ -7,7 +7,8 @@
 # over the new one, and the `opencode.json` template gets every
 # agent model from `models.txt`, also when its formatting changes, a plugin
 # enabled by setup keeps the committed ones, only a committed plugin not
-# installed yet is installed, and the committed MCP read tools are allowed only
+# installed yet is installed, a retired plugin is removed only while it is
+# listed, and the committed MCP read tools are allowed only
 # under a server whose `url` has their public host or a host of the trusted
 # hosts file. Runs against a
 # temporary directory, never the installed configuration.
@@ -170,13 +171,35 @@ enable_claude_plugin "$installed" "xcode@claude-plugins-official" 2>/dev/null
 [ "$(cat "$installed")" = "not json" ] || fail "a broken settings file was changed when enabling a plugin"
 
 # Only a turned on plugin that is not installed is reported, a missing or broken installed list installs them all.
-printf '{"enabledPlugins":{"swift-lsp@claude-plugins-official":true,"claude-hud@claude-hud":true,"off@claude-hud":false}}\n' >"$installed"
+printf '{"enabledPlugins":{"swift-lsp@claude-plugins-official":true,"html-plan@claude-community":true,"off@claude-community":false}}\n' >"$installed"
 installed_plugins="$TEST_DIRECTORY/installed_plugins.json"
-printf '{"plugins":{"claude-hud@claude-hud":[{"scope":"user"}]}}\n' >"$installed_plugins"
+printf '{"plugins":{"html-plan@claude-community":[{"scope":"user"}]}}\n' >"$installed_plugins"
 [ "$(missing_claude_plugins "$installed" "$installed_plugins")" = "swift-lsp@claude-plugins-official" ] || fail "missing plugins were $(missing_claude_plugins "$installed" "$installed_plugins")"
-[ "$(missing_claude_plugins "$installed" "$TEST_DIRECTORY/missing.json" | sort | tr '\n' ' ')" = "claude-hud@claude-hud swift-lsp@claude-plugins-official " ] || fail "a missing installed list did not report every plugin"
+[ "$(missing_claude_plugins "$installed" "$TEST_DIRECTORY/missing.json" | sort | tr '\n' ' ')" = "html-plan@claude-community swift-lsp@claude-plugins-official " ] || fail "a missing installed list did not report every plugin"
 printf 'not json' >"$installed_plugins"
 [ "$(missing_claude_plugins "$installed" "$installed_plugins" | wc -l | tr -d ' ')" = 2 ] || fail "a broken installed list did not report every plugin"
+
+# A retired plugin goes with its marketplace and folder, other plugins stay, and once neither is listed no `claude` command runs.
+plugins="$TEST_DIRECTORY/plugins"
+claude_calls="$TEST_DIRECTORY/claude-calls"
+mkdir -p "$plugins/retired" "$plugins/kept"
+printf '{"plugins":{"retired@retired":[{"scope":"user"}],"kept@other":[{"scope":"user"}]}}\n' >"$plugins/installed_plugins.json"
+printf '{"retired":{},"other":{}}\n' >"$plugins/known_marketplaces.json"
+claude() { echo "$*" >>"$claude_calls"; }
+run_with_timeout() {
+  shift
+  "$@"
+}
+retire_claude_plugin "$plugins" "retired@retired" &>/dev/null
+[ "$(cat "$claude_calls")" = "plugin uninstall retired@retired --scope user
+plugin marketplace remove retired" ] || fail "retiring a plugin ran $(cat "$claude_calls")"
+[ ! -e "$plugins/retired" ] || fail "the retired plugin folder was kept"
+[ -d "$plugins/kept" ] || fail "another plugin folder was removed"
+printf '{"plugins":{"kept@other":[{"scope":"user"}]}}\n' >"$plugins/installed_plugins.json"
+printf '{"other":{}}\n' >"$plugins/known_marketplaces.json"
+: >"$claude_calls"
+retire_claude_plugin "$plugins" "retired@retired" &>/dev/null
+[ ! -s "$claude_calls" ] || fail "a plugin already retired ran $(cat "$claude_calls")"
 
 if [ "$failures" -gt 0 ]; then
   exit 1

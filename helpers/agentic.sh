@@ -221,6 +221,26 @@ missing_claude_plugins() {
   jq -r --argjson installed "$installed" '.enabledPlugins // {} | to_entries[] | select(.value == true and $installed[.key] == null) | .key' "$file"
 }
 
+# Removes a plugin the repository no longer commits from a machine set up while
+# it did, with its marketplace and the configuration folder setup copied for it.
+# The marketplace goes too, so pass only a plugin whose marketplace holds
+# nothing else. Each `claude` call runs only while its piece is still listed, so
+# a later run or a new machine calls none. Needs `run_with_timeout` from
+# `setup/agentic.sh`.
+# Usage:
+#   retire_claude_plugin <plugins directory> <plugin@marketplace>
+retire_claude_plugin() {
+  local directory="$1" plugin="$2" marketplace="${2#*@}"
+  if command -v claude &>/dev/null && jq -e --arg plugin "$plugin" '.plugins[$plugin]' "$directory/installed_plugins.json" &>/dev/null; then
+    log_info "Uninstalling the retired Claude Code ${plugin} plugin..."
+    run_with_timeout 60 claude plugin uninstall "$plugin" --scope user </dev/null || log_warning "Claude Code ${plugin} plugin uninstall failed, run 'claude plugin uninstall ${plugin}' by hand."
+  fi
+  if command -v claude &>/dev/null && jq -e --arg marketplace "$marketplace" '.[$marketplace]' "$directory/known_marketplaces.json" &>/dev/null; then
+    run_with_timeout 60 claude plugin marketplace remove "$marketplace" </dev/null || log_warning "Claude Code ${marketplace} marketplace removal failed, run 'claude plugin marketplace remove ${marketplace}' by hand."
+  fi
+  rm -rf "${directory:?}/${plugin%@*}"
+}
+
 # Turns on a plugin in the settings file just copied over the installed one,
 # for a plugin the committed file cannot list on every machine. The other
 # `enabledPlugins` entries stay, a file that is not `JSON` is left alone.

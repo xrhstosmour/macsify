@@ -22,8 +22,9 @@ Shared AI configuration for OpenCode, Claude Code, Codex, and Copilot CLI. Model
 │   ├── security.md
 │   ├── standards.md
 │   └── versioning.md
-├── hooks/                         # Run per prompt or tool call
+├── hooks/                         # Run per prompt or tool call, or on refresh for the status line
 │   ├── webfetch-guard.sh          # Claude Code PreToolUse hook, blocks WebFetch when not needed
+│   ├── statusline.sh              # Claude Code status line, see claude/README.md
 │   └── opencode-guards.js         # OpenCode plugin, the same WebFetch block plus a Bash output cap
 ├── commands/                      # Workflow commands
 ├── skills/                        # Reusable skills

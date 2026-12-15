@@ -311,37 +311,10 @@ effort: ${effort}" "$HOME/.claude/agents/${agent}.md"
     rm -f "$xcode_plugin_path"
     cp "$AGENTIC_SCRIPT_DIRECTORY/../claude/keybindings.json" "$HOME/.claude/"
 
-    # `claude/settings.json` commits a bare `bun` in `statusLine.command` and this resolves it to
-    # an absolute path, which is what the HUD needs since Claude Code does not run the statusline
-    # through a `mise`-shimmed shell. The committed value stays a bare command name so the file
-    # carries no machine or user specific path, and so an unsubstituted checkout still works
-    # wherever `bun` is on `PATH` instead of pointing at some other machine's home directory.
-    # Only `bun`, the entry point is TypeScript, which `node` cannot run. `configure.sh` runs this
-    # script through `mise exec`, so the `mise`-installed `node`/`bun` are on `PATH`, run it again
-    # by hand if they were not. That path names the installed version of `bun`, run this script
-    # again after a `bun` upgrade or the status line points at a removed version.
-    log_info "Re-detecting claude-hud runtime path..."
-    hud_runtime_path=$(command -v bun || true)
-    if [ -n "$hud_runtime_path" ]; then
-        node -e '
-const fs = require("fs");
-const path = process.argv[1];
-const runtimePath = process.argv[2];
-const settings = JSON.parse(fs.readFileSync(path, "utf8"));
-if (settings.statusLine && typeof settings.statusLine.command === "string") {
-    settings.statusLine.command = settings.statusLine.command.replace(
-        /exec "[^"]+"/,
-        "exec \"" + runtimePath + "\""
-    );
-    fs.writeFileSync(path, JSON.stringify(settings, null, 2) + "\n");
-}
-' "$HOME/.claude/settings.json" "$hud_runtime_path"
-    else
-        log_warning "No 'bun' found, leaving 'claude-hud' statusLine command as committed, it falls back to whatever 'bun' resolves to on PATH."
-    fi
-
-    mkdir -p "$HOME/.claude/plugins/claude-hud"
-    cp "$AGENTIC_SCRIPT_DIRECTORY/../claude/plugins/claude-hud/config.json" "$HOME/.claude/plugins/claude-hud/"
+    # `.config/agentic/hooks/statusline.sh` replaced the `claude-hud` plugin on 2026-12-15, a
+    # machine set up before that still has it installed. Delete this call after 2027-03-15, once
+    # every machine ran setup since.
+    retire_claude_plugin "$HOME/.claude/plugins" "claude-hud@claude-hud"
 
     log_info "Creating Claude Code symlinks..."
 
