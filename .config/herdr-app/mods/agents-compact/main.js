@@ -6,19 +6,24 @@
 // staying in Pinned while its recorded agent runs unreported, and pinned agents
 // kept in the order they are dragged into, saved per mod, and a Hold group at the
 // bottom for agents waiting on someone's reply, and a child row for each running
-// `Claude Code` subagent, read from terminal labels. Cloned from `Herdr` app
+// `Claude Code` subagent, read from terminal labels, folded into a count until
+// opened. Nothing in the list moves by itself: no spinner, a time only on working and
+// blocked rows, a drop across a line pins, holds or frees a row, the
+// Priority sort replaced by Fixed order, one list without headers, lines
+// setting pinned rows apart on top and held ones at the bottom, in the order
+// rows are dragged into, a pin or a palm on a pinned or held row, and pin and
+// hold take the status mark's place on hover so the row never shifts. Cloned from `Herdr` app
 // 0.1.12, the version is also in `mod.json`. Recheck against the shipped mod
 // after an app update.
 //
-// Agents in grouped or priority views; parents take their most urgent sub-agent's place.
-// A viewed done agent stays in Done until left.
+// Agents in Fixed order or grouped by space, a folded parent colors its subagent count by the most urgent one.
 
 import { View, div, image, svg } from "gpui-kit";
 import { v_flex, h_flex, ScrollHandle } from "gpui-base";
 import { agents, terminals, panes, focused, spaces, run, hc, theme, shared, setShared, setAgentOrder, openOverlay, closeOverlay, props, window, layout } from "herdr";
 
-// A held agent waits on a reply from whoever owns its task, it stays under Hold
-// until released by hand. Kept as a label on the terminal like the pin, so it
+// A held agent waits on a reply from whoever owns its task, it stays held, at the
+// bottom, until released by hand. Kept as a label on the terminal like the pin, so it
 // survives a restart and ends with the terminal, written through `hc label`
 // since no `run` command sets a label. It takes a `machine/t7` address as is.
 const HOLD_LABEL = "agents.hold";
@@ -68,12 +73,11 @@ const kidStatus = (k, listed) => {
   return s === "error" ? "blocked" : s === "done" ? "idle" : s;
 };
 const SORTS = [
-  { id: "priority", label: "Priority", icon: "clock" },
+  // The id stays `priority`, the choice is kept under it in shared storage.
+  { id: "priority", label: "Fixed order", icon: "clock" },
   { id: "grouped", label: "Grouped by space", icon: "layers" },
 ];
 const sortOf = () => SORTS.find((s) => s.id === shared("agents.sort")) ?? SORTS[0];
-const SECTION = { 4: "Needs you", 3: "Done", 2: "Working", 1: "Idle" };
-const SECTION_STATUS = { 4: "blocked", 3: "done", 2: "working" };
 
 function duration(ms) {
   const m = Math.floor(ms / 60000);
@@ -93,6 +97,8 @@ export default class Agents extends View {
   init(_props, cx) {
     if (props()?.sortMenu) return;
     this.folded = new Set();
+    // Agents whose subagent rows are listed, every other one shows only their count.
+    this.opened = new Set();
     // Each agent's last state and when it changed (ms), kept across restarts.
     this.changed = JSON.parse(localStorage.getItem("changed") ?? "{}");
     this.pendingPins = JSON.parse(localStorage.getItem("pins") ?? "[]");
@@ -200,9 +206,9 @@ export default class Agents extends View {
     });
   }
 
-  // Saves only the pinned ones shown now, so unpinned and gone terminals drop out.
-  reorder(from, to, pinned) {
-    const order = pinned.map((a) => a.address);
+  // Saves only the draggable ones shown now, so gone terminals drop out.
+  reorder(from, to, draggable) {
+    const order = draggable.map((a) => a.address);
     const source = order.indexOf(from);
     const target = order.indexOf(to);
     // Either one unpinned or gone while dragging.
@@ -234,20 +240,6 @@ export default class Agents extends View {
 
   since(a) {
     return this.changed[a.address]?.at ?? 0;
-  }
-
-  // Looking at a done agent makes it idle; it stays with Done until you leave
-  // it rather than drop away under you. Any other change moves it at once.
-  hold(list) {
-    const cur = list.find((a) => a.focused);
-    const same = cur && cur.address === this.held?.address;
-    // Arriving, or any change but done turning idle, sets what it was.
-    if (!same || cur.status !== "idle") this.held = cur ? { address: cur.address, rank: RANK[cur.status] ?? 0 } : null;
-  }
-
-  rank(a) {
-    const sawDone = a.address === this.held?.address && this.held.rank === RANK.done && a.status === "idle";
-    return sawDone ? RANK.done : RANK[a.status] ?? 0;
   }
 
   sortMenu(t) {
@@ -317,7 +309,7 @@ export default class Agents extends View {
     }).sort((x, y) => x.since - y.since);
   }
 
-  subRow(t, s, shown, compact) {
+  subRow(t, s, shown) {
     const k = s.t;
     const st = kidStatus(k, this.listed);
     const pic = icon(k.program, 14, t.foreground);
@@ -340,15 +332,16 @@ export default class Agents extends View {
         .when(l === "└" || l === "├", el => el.border_b(1.5).rounded_bl(6))))
       .when(Boolean(pic), el => el.child(div().mr(8).child(pic)))
       .child(div().flex_1().truncate().text_color(on ? t.foreground : t.muted).child(k.name || k.template || k.program?.name || k.address))
-      .child(this.status(t, { status: st }, compact));
+      .child(this.status(t, { status: st }));
   }
 
-  // compact: a ! for blocked where a header already says "Needs you".
-  status(t, a, compact = false) {
+  // Still marks, one width, so a status change never moves anything around it.
+  status(t, a) {
     const color = t[a.status] ?? t.dim;
-    if (a.status === "working") return svg("mods/workspace-chrome/spinner.svg").size(12).mx(1).flex_none().text_color(t.working).spin(900);
-    if (a.status === "blocked" && compact) return div().size(14).flex_none().rounded(4).bg(t.blocked + "26").text_size(10.5).font_bold().text_color(t.blocked).flex().items_center().justify_center().child("!");
-    if (a.status === "blocked") return div().flex_none().px(6).h(18).rounded(5).bg(t.blocked + "26").text_size(10.5).font_semibold().text_color(t.blocked).flex().items_center().child("Needs you");
+    if (a.status === "working") return div().size(7).mx(3).flex_none().rounded(4).bg(t.working);
+    // A halo sets needs you apart from done, the row's name turns red as well.
+    if (a.status === "blocked") return div().size(13).flex_none().rounded(7).bg(t.blocked + "38").flex().items_center().justify_center()
+      .child(div().size(7).rounded(4).bg(t.blocked));
     // Idle: a ring; done: a dot.
     if (a.status === "idle") return div().size(7).mx(3).flex_none().rounded(4).border(1.5).border_color(t.idle ?? t.dim);
     return div().size(7).mx(3).flex_none().rounded(4).bg(a.status === "done" ? color : t.dim + "00");
@@ -366,41 +359,54 @@ export default class Agents extends View {
     const shown = focused()?.agent;
     const now = Date.now();
     this.track(list, now);
-    this.hold(list);
+    // Fixed order: one list without headers, a status change never moves a row.
     const byPriority = sort.id === "priority";
-    const urgency = new Map(list.map((a) => [a.address, Math.max(this.rank(a), ...this.tree(all, a.address).map((s) => RANK[kidStatus(s.t, this.listed)] ?? 0))]));
-    const rankOf = (a) => urgency.get(a.address);
-    if (byPriority) list = [...list].sort((x, y) => rankOf(y) - rankOf(x) || this.since(y) - this.since(x) || y.seq - x.seq);
-    // Newly pinned ones go after the dragged ones, in the sort's order.
+    // Ones never dragged go after the dragged ones, in the app's order.
     const placeOf = (a) => {
       const index = this.pinOrder.indexOf(a.address);
       return index === -1 ? this.pinOrder.length : index;
     };
-    const pinned = list.filter((a) => a.pinned).sort((x, y) => placeOf(x) - placeOf(y));
     const labels = new Map(all.map((terminal) => [terminal.address, terminal.labels]));
     this.settleHolds(labels);
-    // A pinned agent stays in Pinned, held or not, it is already in view.
-    const held = list.filter((a) => !a.pinned && this.isHeld(a.address, labels));
-    const rest = list.filter((a) => !a.pinned && !held.includes(a));
-    setAgentOrder([...pinned, ...rest, ...held].map((a) => a.address));
-    // Added after the order, agent.next and agent.prev only move between agents.
-    // Sorted again so an unreported one keeps its dragged place too.
-    pinned.push(...this.offlinePins(all, list));
-    pinned.sort((x, y) => placeOf(x) - placeOf(y));
-    list = [...pinned, ...rest, ...held];
+    const heldOf = (a) => this.isHeld(a.address, labels);
+    let pinned = [], held = [], rest = [], zoneOf = null;
+    if (byPriority) {
+      // Pinned on top and held at the bottom, a pinned one stays on top held or not,
+      // each part in the order its rows are dragged into.
+      const sorted = [...list, ...this.offlinePins(all, list)].sort((x, y) => placeOf(x) - placeOf(y));
+      pinned = sorted.filter((a) => a.pinned);
+      held = sorted.filter((a) => !a.pinned && heldOf(a));
+      rest = sorted.filter((a) => !a.pinned && !held.includes(a));
+      list = [...pinned, ...rest, ...held];
+      zoneOf = (x) => (x.pinned ? "pinned" : heldOf(x) ? "held" : "rest");
+      setAgentOrder(list.filter((a) => this.listed.has(a.address)).map((a) => a.address));
+    } else {
+      pinned = list.filter((a) => a.pinned).sort((x, y) => placeOf(x) - placeOf(y));
+      // A pinned agent stays in Pinned, held or not, it is already in view.
+      held = list.filter((a) => !a.pinned && heldOf(a));
+      rest = list.filter((a) => !a.pinned && !held.includes(a));
+      setAgentOrder([...pinned, ...rest, ...held].map((a) => a.address));
+      // Added after the order, agent.next and agent.prev only move between agents.
+      // Sorted again so an unreported one keeps its dragged place too.
+      pinned.push(...this.offlinePins(all, list));
+      pinned.sort((x, y) => placeOf(x) - placeOf(y));
+      list = [...pinned, ...rest, ...held];
+    }
+    // The rows a drag can move: all of them in Fixed order, the pinned ones otherwise.
+    const draggable = byPriority ? list : pinned;
 
     const withKids = (a, i) => {
       const subs = collapsed ? [] : this.tree(all, a.address);
       const r = row(a, i, subs);
-      if (this.folded.has(a.address)) return [r];
-      return [r, ...subs.map((s) => this.subRow(t, s, shown, byPriority))];
+      if (!this.opened.has(a.address)) return [r];
+      return [r, ...subs.map((s) => this.subRow(t, s, shown))];
     };
 
     // The fold chevron; folded, the count too, colored by the most urgent one.
     const fold = (a, subs) => {
       const sts = subs.map((s) => kidStatus(s.t, this.listed));
       const top = sts.reduce((m, s) => ((RANK[s] ?? 0) > (RANK[m] ?? 0) ? s : m), null);
-      const open = !this.folded.has(a.address);
+      const open = this.opened.has(a.address);
       return div()
         .id(`fold-${a.address}`)
         .on_mouse_down("left", (_e, cx) => this.ownPress(cx))
@@ -416,7 +422,7 @@ export default class Agents extends View {
         .hover((s) => s.bg(t.hover).text_color(t.foreground))
         .on_click((_e, cx) => {
           cx.stop_propagation();
-          open ? this.folded.add(a.address) : this.folded.delete(a.address);
+          open ? this.opened.delete(a.address) : this.opened.add(a.address);
           cx.notify();
         })
         .child(svg(`mods/workspace-chrome/chevron-${open ? "down" : "right"}.svg`).size(11).flex_none())
@@ -464,17 +470,19 @@ export default class Agents extends View {
           .hover((s) => s.bg(t.hover))
           .on_click(() => run("pane.focus", { pane: a.pane }))
           .child(div().flex_1().min_w(0).whitespace_nowrap().text_right().text_color(t.muted).child(String(i + 1)))
-          .child(h_flex().w(14).flex_none().items_center().justify_center().child(this.status(t, a, true)));
+          .child(h_flex().w(14).flex_none().items_center().justify_center().child(this.status(t, a)));
       }
       const when = this.since(a);
-      const idle = (a.status === "idle" || a.status === null) && !a.focused;
       const isPinned = a.pinned;
+      const isHeld = byPriority ? heldOf(a) : held.includes(a);
+      const idle = (a.status === "idle" || a.status === null || isHeld) && !a.focused;
+      const canDrag = draggable.includes(a);
       const pin = div()
         .id(`pin-${a.address}`)
         .flex_none()
         .p(2)
         .rounded(4)
-        .text_color(t.dim)
+        .text_color(byPriority && isPinned ? t.foreground : t.dim)
         .cursor_pointer()
         .hover((s) => s.bg(t.hover).text_color(t.foreground))
         .tooltip(isPinned ? "Unpin" : "Pin to the top")
@@ -483,13 +491,13 @@ export default class Agents extends View {
           cx.stop_propagation();
           run("terminal.pin", { terminal: a.address, pinned: !isPinned });
           // Pinned again later, it goes after the dragged ones, not back to its old place.
-          if (isPinned && this.pinOrder.includes(a.address)) this.savePinOrder(this.pinOrder.filter((address) => address !== a.address));
+          if (!byPriority && isPinned && this.pinOrder.includes(a.address)) this.savePinOrder(this.pinOrder.filter((address) => address !== a.address));
           // The row moves away from under the pointer, and no hover-out comes.
           this.hovered = null;
           cx.notify();
         })
-        .child(svg(`mods/workspace-chrome/${isPinned ? "pin-off" : "pin"}.svg`).size(13));
-      const isHeld = held.includes(a);
+        // In Fixed order the pin stays a pin, it marks the row, a click unpins.
+        .child(svg(`mods/workspace-chrome/${isPinned && !byPriority ? "pin-off" : "pin"}.svg`).size(13));
       const hold = div()
         .id(`hold-${a.address}`)
         .flex_none()
@@ -511,9 +519,9 @@ export default class Agents extends View {
       // Without a space header above (priority, pinned) the row still shows only the
       // conversation's name, the space only when it has none, the sidebar already lists it.
       const full = byPriority || isPinned || isHeld;
-      // A pinned agent dragged over this one: a line where it would go, as for space folders.
+      // An agent dragged over this one: a line where it would go, as for space folders.
       const moving = this.moving;
-      const aimed = isPinned && moving && moving.address !== a.address && this.overMove === a.address;
+      const aimed = canDrag && moving && moving.address !== a.address && this.overMove === a.address;
       // A bare tab number only tells two agents of one space apart, so it keeps the space beside it.
       const name = full && /^\d+$/.test(more ?? "") ? `${a.space_name} · ${more}`
         : more || (full ? a.space_name || label(a) : /^\d+$/.test(label(a)) ? a.program?.name || label(a) : label(a));
@@ -536,7 +544,7 @@ export default class Agents extends View {
           cx.notify();
         })
         .on_click(() => run("pane.focus", { pane: a.pane }))
-        .when(isPinned, (el) => el
+        .when(canDrag, (el) => el
           .relative()
           .when(Boolean(moving) && moving.address === a.address && this.overMove !== a.address, (el) => el.opacity(0.5))
           .when(Boolean(aimed), (el) => el.child(div().absolute().left(0).right(0).h(2).bg(t.accent)
@@ -546,25 +554,43 @@ export default class Agents extends View {
             if (this.moving && this.overMove !== a.address) { this.overMove = a.address; cx.notify(); }
           })
           .on_mouse_up("left", (_e, cx) => {
-            if (this.moving && this.moving.address !== a.address && this.overMove === a.address) this.reorder(this.moving.address, a.address, pinned);
+            if (this.moving && this.moving.address !== a.address && this.overMove === a.address) {
+              // Dropped among pinned or held rows, it becomes one, dropped in the middle, it stops
+              // being either. A pinned row dropped among held ones is unpinned and held.
+              const dragged = zoneOf && list.find((x) => x.address === this.moving.address);
+              const to = zoneOf?.(a);
+              if (dragged && zoneOf(dragged) !== to) {
+                if (dragged.pinned !== (to === "pinned")) run("terminal.pin", { terminal: dragged.address, pinned: to === "pinned" });
+                if (to !== "pinned" && heldOf(dragged) !== (to === "held")) this.setHold(dragged.address, to === "held", cx);
+              }
+              this.reorder(this.moving.address, a.address, draggable);
+            }
             this.endDrag(cx);
           }))
         .when(Boolean(pic), el => el.child(div().id(`agent-fold-${a.address}`)
           .when(subs.length > 0, el => el.on_mouse_down("left", (_e, cx) => this.ownPress(cx)).on_click((_e, cx) => {
             cx.stop_propagation();
-            this.folded.has(a.address) ? this.folded.delete(a.address) : this.folded.add(a.address);
+            this.opened.has(a.address) ? this.opened.delete(a.address) : this.opened.add(a.address);
             cx.notify();
           })).child(pic)))
         .child(h_flex().flex_1().min_w(0).gap(5).items_center()
           // Wraps instead of cutting, the app ellipsizes a clipped name even
           // when it never shrinks, the tooltip covers a single unbreakable word.
-          .child(div().min_w(0).whitespace_normal().text_color(idle ? t.muted : t.foreground).child(name)))
+          .child(div().min_w(0).whitespace_normal().text_color(a.status === "blocked" ? t.blocked : idle ? t.muted : t.foreground).child(name))
+          // Only where it answers something: how long a blocked one waited, in red, and how long a
+          // working one ran. Minutes at most, redrawn every 30 seconds, so it changes once a minute.
+          .when(Boolean(when) && !isHeld && (a.status === "working" || a.status === "blocked"), el => el.child(div().flex_none()
+            .text_color(a.status === "blocked" ? t.blocked : t.dim).child(`(${duration(now - when)})`))))
+        // Without groups, the pin or palm buttons stay on the row as its marks, a click undoes them.
+        .when(byPriority && isPinned, el => el.child(pin))
+        .when(byPriority && isHeld, el => el.child(hold))
         .when(Boolean(machine), el => el.child(div().text_size(10).text_color(t.dim).child(machine)))
         .when(subs.length > 0, el => el.child(fold(a, subs)))
-        .when(this.hovered === a.address && !isPinned, el => el.child(hold))
-        .when(this.hovered === a.address, el => el.child(pin))
-        .when(this.hovered !== a.address && Boolean(when), el => el.child(div().flex_none().text_size(11).text_color(t.dim).child(duration(now - when))))
-        .child(this.status(t, a, byPriority && !isPinned && !isHeld));
+        // One slot of a fixed width, the status mark or, on hover, the hold and pin not already shown.
+        .child(h_flex().w(40).flex_none().gap(2).items_center().justify_end()
+          .when(this.hovered === a.address && (byPriority ? !isHeld : !isPinned), el => el.child(hold))
+          .when(this.hovered === a.address && !(byPriority && isPinned), el => el.child(pin))
+          .when(this.hovered !== a.address, el => el.child(this.status(t, a))));
     };
 
     // Groups in list order: spaces (grouped) or priority sections. Agents of a
@@ -572,10 +598,9 @@ export default class Agents extends View {
     // Pinned and Hold get their own tone, so neither reads as the gray Idle section.
     const groups = pinned.length ? [{ id: "pinned", label: "Pinned", status: null, tone: t.accent, members: pinned }] : [];
     for (const a of rest) {
-      const r = rankOf(a) || RANK.idle;
-      const id = byPriority ? `sec-${r}` : `sp-${a.space}`;
+      const id = byPriority ? "agents" : `sp-${a.space}`;
       if (groups.at(-1)?.id === id) groups.at(-1).members.push(a);
-      else groups.push({ id, label: byPriority ? SECTION[r] : a.space_name || "", status: byPriority ? SECTION_STATUS[r] : null, members: [a] });
+      else groups.push({ id, label: byPriority ? "Agents" : a.space_name || "", status: null, members: [a] });
     }
     // Last, a held agent waits on someone else, so it never pushes active ones down.
     if (held.length) groups.push({ id: "hold", label: "Hold", status: null, tone: t.ansi6, members: held });
@@ -584,6 +609,8 @@ export default class Agents extends View {
     const header = (g) => {
       const open = !this.folded.has(g.id);
       const top = g.members.reduce((m, a) => ((RANK[a.status] ?? 0) > (RANK[m] ?? 0) ? a.status : m), null);
+      // Needs you is counted here, its rows stay where they are.
+      const need = g.members.filter((a) => a.status === "blocked").length;
       return h_flex()
         .id(g.id)
         .px(8)
@@ -603,13 +630,23 @@ export default class Agents extends View {
         .child(div().truncate().text_color(g.tone ?? t[g.status] ?? t.dim).child(g.label))
         .when(byPriority || !open, (el) => el.child(div().text_color(t.dim).child(String(g.members.length))))
         .child(div().flex_1())
+        .when(need > 0, (el) => el.child(div().text_color(t.blocked).child(`${need} need you`)))
         .when(!open, (el) => el
-          .when(!byPriority && top && top !== "idle", (el) => el.child(this.status(t, { status: top }, true)))
+          .when(top && top !== "idle" && top !== "blocked", (el) => el.child(this.status(t, { status: top })))
           .child(svg("mods/workspace-chrome/chevron-right.svg").size(11).flex_none().text_color(t.dim)));
     };
-    const rows = collapsed
-      ? list.flatMap(withKids)
+    // A line in the color of the old Pinned or Hold header, where that header was.
+    const divider = (id, color) => div().id(id).flex_none().h(1).mx(8).my(4).bg(color);
+    const rows = collapsed ? list.flatMap(withKids)
+      : byPriority ? list.flatMap((a, i) => [
+        ...(held.length && a === held[0] && i > 0 ? [divider("hold-divider", t.ansi6)] : []),
+        ...withKids(a, i),
+        ...(pinned.length && a === pinned[pinned.length - 1] && i < list.length - 1 ? [divider("pinned-divider", t.accent)] : []),
+      ])
       : groups.flatMap((g) => [header(g), ...(this.folded.has(g.id) ? [] : g.members.flatMap(withKids))]);
+    const heldBelow = byPriority && !collapsed ? held.length : 0;
+    // Sizes from the last layout, zero before the first, which reads as at the end.
+    const atEnd = this.scroll.offset().y + this.scroll.viewport_size().height >= this.scroll.content_size().height - 1;
 
     return v_flex()
       .size_full()
@@ -648,7 +685,28 @@ export default class Agents extends View {
       .when(list.length === 0 && !collapsed, (el) =>
         el.child(div().px(12).text_size(12).text_color(t.dim).child("No agent status yet. Agents show up here when they report their status. Older versions and agents inside tmux may not.")),
       )
-      .child(v_flex().id("ag-list").flex_1().min_h(0).px(collapsed ? 0 : 8).overflow_y_scrollbar().mode("always").track_scroll(this.scroll).children(rows))
+      .child(v_flex().id("ag-list").flex_1().min_h(0).px(collapsed ? 0 : 8).overflow_y_scrollbar().mode("always").track_scroll(this.scroll)
+        // Redrawn on scroll, so the held count below knows whether the end is in view.
+        .when(heldBelow > 0, (el) => el.on_scroll_wheel((_e, cx) => cx.notify()))
+        .children(rows))
+      // Held rows sit at the end, so while the end is out of view a cyan line says how many.
+      .when(heldBelow > 0 && !atEnd, (el) => el.child(h_flex()
+        .id("held-below")
+        .flex_none()
+        .mx(8)
+        .px(8)
+        .h(24)
+        .gap(6)
+        .items_center()
+        .border_t(1)
+        .border_color(t.ansi6)
+        .text_size(11)
+        .text_color(t.ansi6)
+        .cursor_pointer()
+        .hover((s) => s.text_color(t.foreground))
+        .on_click((_e, cx) => { this.scroll.scroll_to_item(rows.length - 1); cx.notify(); })
+        .child(svg("mods/agents-compact/hand.svg").size(11).flex_none())
+        .child(`${heldBelow} held below`)))
       .when(collapsed, (el) =>
         el.child(
           h_flex()
