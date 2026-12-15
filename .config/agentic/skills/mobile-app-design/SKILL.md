@@ -60,6 +60,8 @@ SF Symbols on iOS/SwiftUI, Material Symbols on Android/Compose. In Flutter, pair
 - Support dynamic type / accessibility text scaling, layouts that only work at one fixed font size will break for a meaningful fraction of real users.
 - Keep primary actions reachable one-handed, bottom third of the screen on phones, not stranded at the top.
 - Consider orientation and foldable/tablet layouts where the app plausibly runs there, don't assume portrait-phone-only unless that's a deliberate constraint.
+- Give scrolling content insets for every fixed bar above or below it, so a tab bar or sticky footer never hides the last rows.
+- Check dark mode contrast on its own, values that pass in light mode often fail on dark surfaces.
 
 ## 6. Motion is platform-native, not web-native
 
@@ -71,7 +73,7 @@ iOS motion leans spring-heavy, most system transitions are physical springs, not
 - **Jetpack Compose:** Material 3 components and `MaterialTheme` tokens, never hard-coded colors or sizes. Hoist state out of composables, the screen takes state and emits events, the ViewModel exposes one `StateFlow`. Edge-to-edge with `WindowInsets`, predictive back with `PredictiveBackHandler`. `@Preview` per state and font scale, `contentDescription` on every icon that carries meaning, `null` on decorative ones.
 - **Flutter:** one `ThemeData` per platform, `Theme.of(context)` everywhere instead of literals. Adaptive constructors (`Switch.adaptive`, `CircularProgressIndicator.adaptive`) where a single widget should follow the platform. `Semantics` on custom widgets, `MediaQuery.textScalerOf` respected, golden tests for key screens.
 - **React Native:** the platform conventions above still apply, React Native renders native views, so a platform-looking control comes from the platform (`@react-native-community/datetimepicker`, native stack navigation through `react-navigation`'s native stack or `expo-router`) rather than a JS lookalike. `accessibilityLabel` and `accessibilityRole` on every touchable, `useWindowDimensions` and `react-native-safe-area-context` instead of fixed sizes, `Reanimated` for gesture-driven motion so it runs off the JS thread.
-- **All stacks:** localization and right-to-left layouts from the start, logical leading and trailing instead of left and right. Ask for a permission at the moment its feature is used, with a reason, never on first launch.
+- **All stacks:** localization and right-to-left layouts from the start, logical leading and trailing instead of left and right. Ask for a permission at the moment its feature is used, with a reason, never on first launch. A pressed state changes color, opacity or elevation, never the control's bounds, a shifting layout reads as jitter. A disabled control uses the platform's disabled property, a dimmed look alone still takes taps and reads as enabled to `VoiceOver` and `TalkBack`. An icon that carries meaning has 3:1 contrast against what is behind it.
 
 ## 8. Testable architecture an agent can drive
 
