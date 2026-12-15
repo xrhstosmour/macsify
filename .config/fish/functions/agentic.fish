@@ -50,7 +50,7 @@ function claude_session_list
         set -l updated (date -r (math --scale=0 "$max_ts / 1000") '+%Y-%m-%d %H:%M' 2>/dev/null)
         set -l created (date -r (math --scale=0 "$min_ts / 1000") '+%Y-%m-%d %H:%M' 2>/dev/null)
 
-        # Same precedence claude-hud uses for its statusline: a /rename'd
+        # Same precedence `statusline.sh` uses: a /rename'd
         # custom title always wins over the auto-generated slug.
         set -l custom_title (jq -r 'select(.type == "custom-title" and (.customTitle != null)) | .customTitle' "$jsonl" 2>/dev/null | tail -1)
         set -l session_name $custom_title

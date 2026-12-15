@@ -4,7 +4,7 @@
 # Writes a `custom-title` transcript line, the exact format Claude Code itself
 # writes for `/rename` (reverse-engineered from the shipped binary's `{type:
 # "custom-title", customTitle, sessionId, uuid, timestamp}` object literal), so
-# both claude-hud's statusline and Claude Code's own `/resume` picker pick it up.
+# both `statusline.sh` and Claude Code's own `/resume` picker pick it up.
 # Never overwrites a manual `/rename`. Runs the actual generation in the
 # background so it never adds latency to the triggering turn.
 
