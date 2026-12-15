@@ -92,6 +92,18 @@ The simulator and device stay for what only they show: layout, motion, safe area
 
 Verify logic through the headless core first, then the UI in a simulator, emulator or hot-reload, before reaching for custom native modules or platform channels. Drop to native code only when the framework genuinely can't do it, most "I need native code for this" moments are actually a missing platform widget or package, not a real gap. Avoid deprecated platform APIs, both iOS and Android issue clear replacement guidance when something is deprecated, and CI or app-store review can start flagging the old ones on a timeline.
 
+## 10. Verify what ships
+
+Adapted from dimeloper/mobile-app-skills (https://github.com/dimeloper/mobile-app-skills, MIT). A run that exits 0 proves the code ran, only looking at its output proves the screen is right.
+
+- Open every screenshot and golden image a run writes, a green snapshot or golden test is not a review.
+- Check the smallest supported device in the longest locale the app ships, often Greek or German, that is where labels clip and wrap.
+- Pin the locale in snapshot and golden tests. Number and date formats follow the machine's region otherwise, so the images differ between a laptop and CI.
+- Check that the font covers every script the app ships, its bold and italic styles included, a missing glyph falls back to a system font in the middle of a word.
+- Seed screenshots and demos with fixture data and a frozen clock, never production data.
+- Keep states that exist only for a capture, a seeded account or a forced empty screen, behind a build flag, `--dart-define` in Flutter, so they never reach a release build.
+- When a UI test fails on a selector, open its failure screenshot before changing the selector, the screen may show an error that a new selector would hide.
+
 ## Rules
 
 - Mixing HIG and Material idioms in one app (or one screen) is a tell of not having decided the platform convention.
