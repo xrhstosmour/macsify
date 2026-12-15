@@ -26,7 +26,7 @@ Do not use timestamps that look hand-typed or sequential, like `20260706120000`,
 
 Migration chains must stay linear with a single head. Concurrent PRs adding migrations from different ancestors create a multi-head state that blocks `upgrade head` and fails CI.
 
-- **CI check**: Verify a single head in the lint step, no database connection required.
-- **Generate from head**: Always run `upgrade head` first so new migrations chain off the current tip.
-- **Merge heads immediately**: Resolve divergence via the framework's merge command in a dedicated PR before any new migration is added.
-- **Down-revision from script**: Set `down_revision` to the output of `current`, after `upgrade head`, never an intermediate node.
+- CI check: Verify a single head in the lint step, no database connection required.
+- Generate from head: Always run `upgrade head` first so new migrations chain off the current tip.
+- Merge heads immediately: Resolve divergence via the framework's merge command in a dedicated PR before any new migration is added.
+- Down-revision from script: Set `down_revision` to the output of `current`, after `upgrade head`, never an intermediate node.

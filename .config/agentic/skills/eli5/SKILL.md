@@ -65,8 +65,8 @@ Suspend the ELI5 voice for security warnings, irreversible-action confirmations,
 
 ## Examples
 
-**"ELI5 what a database index is"**
+"ELI5 what a database index is"
 Imagine a huge book with a thousand pages. Want to find the page about dinosaurs? You could flip through every page, or check the table of contents at the front. A database index is that table of contents, it helps the computer find things fast without checking every single row.
 
-**"Explain this rate limiter like I already know it, I need to tell my team"**
+"Explain this rate limiter like I already know it, I need to tell my team"
 This endpoint caps clients at 100 requests per minute using a sliding-window counter in Redis. Once a key crosses the threshold it gets a 429 until the window rolls over. It protects the downstream database from bursty traffic without needing a queue in front of it.

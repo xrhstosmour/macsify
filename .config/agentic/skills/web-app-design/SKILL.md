@@ -131,6 +131,8 @@ Any line you can't answer with a reason is a line where you defaulted. Go back t
 
 The most common way AI degrades a codebase: it hand-rolls what already exists. A bespoke `<div onClick>` "button" beside the project's real `Button`. A from-scratch dropdown with no keyboard support beside an installed primitive that has it. A 14-class `Tailwind` string copy-pasted onto every card instead of the component or token that's right there.
 
+Before proposing a component or library, read the stack from `package.json`, the lockfile and the framework's configuration, never assume one.
+
 ### Controls: native → primitive → hand-roll
 
 1. Native `HTML` first where it works. A `<button>` is a button. An `<a>` is a link. `<input type="text">`, `<dialog>`, `<details>` exist. Never `<div onClick>` something the platform already provides, you lose focus, keyboard, and semantics for free.
@@ -171,6 +173,7 @@ Models default to legacy patterns, so check the current platform feature before 
 - Border radius, a scale. Small for inputs/buttons, medium for cards, large for modals. Don't mix sharp and soft randomly.
 - Control tokens. Inputs/selects/checkboxes get dedicated background, border, and focus tokens, don't reuse surface tokens, so you can tune controls independently.
 - Dark mode. Shadows are weak on dark, lean on borders. Desaturate semantic colors slightly. Same hierarchy system, inverted values. Keep one hue. Shift only lightness across surfaces.
+- Contrast. Body text at least 4.5:1 against its surface, 3:1 for large text and for icons, borders and focus rings that carry meaning. Check light and dark mode separately, a pair that passes in one often fails in the other.
 
 ## 11. Polish and Motion
 
@@ -183,6 +186,10 @@ A hundred small details compound into "feels great."
 - Optical alignment. When geometric centering looks off, fix it optically, icon-side padding ≈ text-side − 2px. Nudge play triangles ~2px right.
 - States are not optional. Every interactive element needs default, hover, active, focus, disabled. Data needs loading, empty, error. Missing states feel broken.
 - Hit areas, 44×44px (`WCAG`), 40 at minimum. If the visible control is smaller (a 20px checkbox), extend with a pseudo-element. Never let two hit areas overlap.
+- Visible focus. Every interactive element shows a ring on `:focus-visible`. Never `outline: none` without a replacement, a keyboard user loses their place.
+- Form fields. A visible label on every field, a placeholder is never the label, it vanishes once typing starts. An error sits next to its field and is tied to it with `aria-describedby`, so a screen reader announces it.
+- Icons are `SVG` from one family, never emoji, which render differently per platform and ignore color tokens.
+- Charts never carry meaning in color alone. Add a direct label, a pattern or a shape, color-blind readers and grayscale prints lose the rest.
 - Shadows over borders for elevation. For cards/buttons/containers that lift, prefer a layered transparent `box-shadow`. Keep real borders for dividers and input outlines. Light-mode lift stacks three layers. Dark mode collapses to a single ring.
 - Text wrapping. `text-wrap: balance` on headings. `text-wrap: pretty` on body/captions to kill orphans.
 - Font smoothing. `-webkit-font-smoothing: antialiased` on the root (macOS renders heavy otherwise).
@@ -227,6 +234,8 @@ Run these against your output before presenting. If any fails, iterate first.
 - Squint test, blur your eyes: hierarchy still readable? Nothing jumping out harshly?
 - Signature test, point to five specific elements where your signature appears. "The overall feel" doesn't count.
 - Token test, read your `CSS` variables aloud: do they belong to this product's world, or any project?
+- Width test, load the page at 375, 768, 1024 and 1440 pixels wide: no horizontal scroll, no clipped text, chips and labels wrap. Zoom stays on, never `user-scalable=no` or `maximum-scale=1` in the viewport tag. Repeat the narrowest width in the longest locale the app ships, and check that the font covers every script it ships, a missing glyph falls back to a system font in the middle of a word.
+- Screenshot test, open every screenshot and visual diff a run writes: a green run proves the code ran, only looking proves the page is right.
 
 ## 14. Suggest and Ask
 

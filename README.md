@@ -35,7 +35,7 @@ Opinionated `macOS` setup via shell scripts, plus a shared configuration for `AI
     git clone https://github.com/xrhstosmour/macsify.git && cd macsify
     ```
 
-2. Add Terminal to `System Settings → Privacy & Security`: **Files & Folders**, **Full Disk Access** and **Accessibility**.
+2. Add Terminal to `System Settings → Privacy & Security`: `Files & Folders`, `Full Disk Access` and `Accessibility`.
 
 3. Sign in to the `App Store`, `mas` cannot install the store applications without it.
 
@@ -93,7 +93,7 @@ It asks for the work or personal profile too, unless `MACSIFY_PROFILE` is set or
 
 ### Manual Settings
 
-- `Displays`: disable **`True Tone`**.
+- `Displays`: disable `True Tone`.
 - `Internet Accounts`: add your accounts (`iCloud`, `Google`, etc.) so events show up in the time widget's popup.
 - `Finder` sidebar: remove Recents, Shared, `iCloud`, `AirDrop`, add the `Home` folder to Locations and the `Developer` folder to Favorites.
 - `1Password`: [enable SSH key management](https://developer.1password.com/docs/ssh/get-started) and [commit signing](https://1password.com/blog/git-commit-signing), the tracked `.gitconfig` sets no signing keys, so paste the snippet from the key's `Configure Commit Signing` in `1Password` into `~/.gitconfig`, otherwise commits stay unsigned without any error, then in `Settings → General → Keyboard Shortcuts` set Autofill to `Key 2 + Shift + A`, Quick Access to `Key 2 + Shift + S` and clear the rest to avoid conflicts.

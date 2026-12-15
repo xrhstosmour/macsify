@@ -20,6 +20,9 @@ gh release create <tag> --title "<title>" --notes "<notes>"
 gh release view <tag>
 gh release download <tag>
 
-# Raw content, files and directories.
-gh api repos/<owner>/<repo>/contents/<path> --raw
+# Raw content, a file's text, or a directory's listing as JSON.
+gh api -H 'Accept: application/vnd.github.raw+json' repos/<owner>/<repo>/contents/<path>
+
+# A whole tree, quoted so the shell does not read `?` as a glob.
+gh api 'repos/<owner>/<repo>/git/trees/<branch>?recursive=1' --jq '.tree[].path'
 ```

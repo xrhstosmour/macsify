@@ -22,12 +22,12 @@ off-site link data is out of scope).
 No dedicated runtime is installed for this skill — use what's already
 available:
 
-- **WebFetch** for a first read of a page: rendered-to-markdown content,
+- WebFetch for a first read of a page: rendered-to-markdown content,
   general structure, obvious issues.
-- **`curl`** (via Bash) when byte-exact data matters and WebFetch's
+- `curl` (via Bash) when byte-exact data matters and WebFetch's
   model-summarized output would lose it: response headers (`curl -sI`),
   `robots.txt`, `sitemap.xml`, raw HTML for schema extraction.
-- **`scripts/check_schema.py`** and **`scripts/check_sitemap.py`** (this
+- `scripts/check_schema.py` and `scripts/check_sitemap.py` (this
   skill's directory) for structured validation that plain-text inspection
   gets wrong in practice (JSON-LD parsing, sitemap XML caps). Both read
   already-fetched content from a file or stdin and make no network calls of
@@ -43,7 +43,7 @@ available:
 
   (Replace `$SKILL_DIR` with this skill's actual directory path.)
 
-- **Core Web Vitals**: call the public PageSpeed Insights API directly —
+- Core Web Vitals: call the public PageSpeed Insights API directly —
   works without a key at low volume, or with a key via the `GOOGLE_API_KEY`
   env var if the user has one:
 
@@ -54,7 +54,7 @@ available:
   If this fails or is rate-limited, say so plainly rather than guessing at
   scores — see the error-handling table.
 
-**No headless browser is available.** For JavaScript-heavy/SPA pages, fetched
+No headless browser is available. For JavaScript-heavy/SPA pages, fetched
 HTML may not reflect what a user actually sees. Heuristic: if `<body>` is
 mostly empty apart from a root `<div>` and heavy `<script>` bundles, flag the
 page as likely client-side rendered and note that findings on visible content
@@ -65,24 +65,24 @@ are unreliable until the user provides rendered HTML or a screenshot.
 Check in this order — an upstream defect here invalidates content/schema work
 downstream:
 
-1. **Crawlability**: `robots.txt` exists and isn't blocking important paths;
+1. Crawlability: `robots.txt` exists and isn't blocking important paths;
    XML sitemap declared and reachable; no accidental `noindex`; important
    pages reachable within ~3 clicks of the homepage.
-2. **Indexability**: canonical tags are self-referencing and don't conflict
+2. Indexability: canonical tags are self-referencing and don't conflict
    with `noindex`; watch for near-duplicate/parameter-URL content and
    `www` vs non-`www` inconsistency.
-3. **Security**: HTTPS enforced with a valid cert, no mixed content; security
+3. Security: HTTPS enforced with a valid cert, no mixed content; security
    headers present (`Content-Security-Policy`, `Strict-Transport-Security`,
    `X-Content-Type-Options`, `Referrer-Policy`). Treat these as good hygiene,
    not high-impact ranking signals — HTTPS itself affects well under 1% of
    queries as a direct signal.
-4. **URL structure**: descriptive, hyphenated, no unnecessary query params;
+4. URL structure: descriptive, hyphenated, no unnecessary query params;
    redirect chains no more than one hop; flag URLs over ~100 characters.
-5. **Mobile / page experience**: viewport meta tag, responsive layout, touch
+5. Mobile / page experience: viewport meta tag, responsive layout, touch
    targets ≥48px, no horizontal scroll. Mobile-first indexing is the default
    — check that mobile content, meta tags, and structured data match desktop
    (parity gaps are the real risk, not simple exclusion from the index).
-6. **Core Web Vitals** — current thresholds:
+6. Core Web Vitals — current thresholds:
 
    | Metric | Good | Needs Improvement | Poor |
    |---|---|---|---|
@@ -93,17 +93,17 @@ downstream:
    INP replaced FID in 2024 — never reference FID. Evaluation uses the 75th
    percentile of real-user (CrUX field) data; lab tools like Lighthouse are
    useful for debugging *why*, not for the score Google actually uses.
-7. **Structured data**: see the Schema section below.
-8. **JavaScript rendering**: check whether critical content, canonical tags,
+7. Structured data: see the Schema section below.
+8. JavaScript rendering: check whether critical content, canonical tags,
    `noindex`, and structured data are present in the *raw* server-rendered
    HTML, not only injected by JS. Google may use either version if they
    conflict, and does not render JS at all on non-200 responses — so
    time-sensitive markup (Product/Offer especially) belongs in the initial
    HTML.
-9. **IndexNow**: note whether the site pings IndexNow (Bing/Yandex support
+9. IndexNow: note whether the site pings IndexNow (Bing/Yandex support
    it; Google doesn't) — a cheap win for faster non-Google indexing.
 
-**AI crawlers vs. search crawlers in `robots.txt`** — these are separate
+AI crawlers vs. search crawlers in `robots.txt` — these are separate
 concerns and get conflated constantly:
 
 | Token | Owner | Purpose | Obeys robots.txt |
@@ -116,26 +116,26 @@ concerns and get conflated constantly:
 | `PerplexityBot` | Perplexity | Search index + training | yes |
 | `CCBot` | Common Crawl | Open dataset | yes |
 
-Blocking `Google-Extended` stops Gemini training use but has **no effect** on
+Blocking `Google-Extended` stops Gemini training use but has no effect on
 Search indexing or AI Overviews (those run on `Googlebot`). User-triggered
 fetchers (`ChatGPT-User`, and similarly Google's agentic-browsing fetchers)
 ignore `robots.txt` by design — they can only be gated server-side.
 
 ## Content quality & E-E-A-T
 
-Before scoring, run Google's own **Who / How / Why** test from its
+Before scoring, run Google's own Who / How / Why test from its
 helpful-content guidance:
 
 | Question | Look for |
 |---|---|
-| **Who** created it? | Visible byline, author bio, credentials — non-negotiable for YMYL (health, finance, legal, civic) topics. |
-| **How** was it made? | Original research, first-hand evidence, disclosed process — especially where AI assistance is plausible. |
-| **Why** does it exist? | To help the reader, not to farm search clicks or hit a word-count target. |
+| Who created it? | Visible byline, author bio, credentials — non-negotiable for YMYL (health, finance, legal, civic) topics. |
+| How was it made? | Original research, first-hand evidence, disclosed process — especially where AI assistance is plausible. |
+| Why does it exist? | To help the reader, not to farm search clicks or hit a word-count target. |
 
 If all three come back weak, flag the page as at risk under Google's
 helpfulness/core-ranking signals regardless of any other score.
 
-**E-E-A-T** (Experience, Expertise, Authoritativeness, Trustworthiness).
+E-E-A-T (Experience, Expertise, Authoritativeness, Trustworthiness).
 Google states only that Trust is "the most important member of the family"
 and publishes no numeric weights — use this internal scoring split rather
 than an even 25/25/25/25, since an even split contradicts that stated
@@ -152,7 +152,7 @@ AI-generated content is not penalized for being AI-generated — it's
 penalized for being generic, unsourced, or repetitive across pages. Judge on
 those markers, not on authorship method.
 
-**Quality gates** (treat word counts as topical-coverage floors, not ranking
+Quality gates (treat word counts as topical-coverage floors, not ranking
 targets — Google has confirmed word count itself isn't a ranking factor):
 
 | Element | Guidance |
@@ -219,7 +219,7 @@ Minimal templates to adapt:
 2. Fetch it and run `scripts/check_sitemap.py` against the saved file to
    validate structure rather than eyeballing raw XML.
 3. Rules the script and your review should both apply:
-   - Hard cap: 50,000 URLs **or** 50MB uncompressed per file, whichever hits
+   - Hard cap: 50,000 URLs or 50MB uncompressed per file, whichever hits
      first — split with a sitemap index above that.
    - News sitemaps: 1,000 entries max, articles from the last 2 days only.
    - `<lastmod>` must be valid ISO-8601 and reflect a real content change —
@@ -242,32 +242,32 @@ Minimal templates to adapt:
 
 ## GEO / AI-search optimization (AI Overviews, AI Mode, ChatGPT, Perplexity)
 
-Google's own position: optimizing for generative AI search **is still SEO**,
+Google's own position: optimizing for generative AI search is still SEO,
 not a separate discipline — AEO/GEO are rebranded labels for the same
 fundamentals (quotability, structure, freshness, entity clarity) applied to
 AI-search surfaces. Frame findings that way rather than as a new toolkit.
 
-- **Citability**: aim for self-contained 100–170 word answer blocks that
+- Citability: aim for self-contained 100–170 word answer blocks that
   state a fact or definition up front ("X is...") rather than burying the
   answer at the end of a paragraph. Front-load the most citable content —
   a large share of AI citations come from early in the page.
-- **Structure**: clean H1→H2→H3 hierarchy, question-phrased headings, short
+- Structure: clean H1→H2→H3 hierarchy, question-phrased headings, short
   paragraphs, tables for comparative data. Structure is a bigger lever here
   than for classic SEO because extraction (not just ranking) depends on it.
-- **Authority/brand**: byline with credentials, visible publish/update
+- Authority/brand: byline with credentials, visible publish/update
   dates, citations to primary sources. Recency matters more here than in
   classic search — content untouched for 6+ months loses citation
   eligibility faster than it loses rankings.
-- **AI crawler access**: see the robots.txt table in Technical SEO. Decide
+- AI crawler access: see the robots.txt table in Technical SEO. Decide
   deliberately whether to allow training crawlers (`GPTBot`, `Google-
   Extended`) vs. search/citation crawlers (`ChatGPT-User`, `PerplexityBot`)
   — blocking one doesn't block the other.
-- **`llms.txt`**: be honest about this. Google has stated explicitly that
+- `llms.txt`: be honest about this. Google has stated explicitly that
   Google Search, including its AI features, ignores `llms.txt` entirely — it
   neither helps nor hurts Google visibility. It's harmless to add for other
   AI crawlers that do read it, but never sell it as a Google ranking or
   citation lever.
-- **Server-side rendering**: AI crawlers generally don't execute JavaScript.
+- Server-side rendering: AI crawlers generally don't execute JavaScript.
   Critical content and schema need to be in the raw HTML, same requirement
   as classic technical SEO above.
 
@@ -275,14 +275,14 @@ AI-search surfaces. Frame findings that way rather than as a new toolkit.
 
 For local/location-based businesses, without any Maps/GBP API access:
 
-- **Google Business Profile** signals dominate local-pack ranking — primary
+- Google Business Profile signals dominate local-pack ranking — primary
   category accuracy, keyword-appropriate business title, verified status,
   and NAP (Name/Address/Phone) consistency across the web are the highest-
   leverage items an audit can flag from the outside.
-- **Reviews**: recency and velocity matter more than raw volume — a listing
+- Reviews: recency and velocity matter more than raw volume — a listing
   with no new reviews in three weeks tends to lose local-pack visibility
   even with a strong historical review count.
-- **On-page**: dedicated, unique location pages (not city-name-swapped
+- On-page: dedicated, unique location pages (not city-name-swapped
   templates) with genuine local information — see the doorway-page risk
   note under Content quality.
 
@@ -305,17 +305,17 @@ don't attempt to reconstruct a backlink profile from scratch.
 For a full audit (multiple sections above), don't just concatenate findings —
 walk through four phases before writing the action plan:
 
-1. **Observe**: collect findings per section above without prioritizing yet.
-2. **Analyze**: find the highest-leverage constraint — often one technical
+1. Observe: collect findings per section above without prioritizing yet.
+2. Analyze: find the highest-leverage constraint — often one technical
    defect (non-indexable, broken canonical, missing HTTPS) that gates
    everything downstream. That goes first regardless of how "interesting"
    other findings are. Connect findings across sections that reinforce each
    other (e.g. a missing Product schema plus thin product-page content are
    one recommendation, not two).
-3. **Validate**: pressure-test each recommendation against user experience,
+3. Validate: pressure-test each recommendation against user experience,
    the site's existing voice, and whether the team can realistically ship it
    — a recommendation with no realistic execution path isn't done yet.
-4. **Act**: produce the artifact (report, generated schema, action plan) —
+4. Act: produce the artifact (report, generated schema, action plan) —
    don't stop at analysis. Note what a follow-up check should look for.
 
 ## Output format
