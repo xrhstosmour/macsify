@@ -2,7 +2,7 @@
 // shipped one on every start), under another name so it is never replaced. The
 // only changes are the program name under an agent hidden when the tab already
 // says it, the popup naming this mod, and an agent row showing only the agent's
-// own title, the space name only when there is none, a pinned terminal
+// own title, or a tab named like its space, the space name when neither, a pinned terminal
 // staying in Pinned while its recorded agent runs unreported, and pinned agents
 // kept in the order they are dragged into, saved per mod, and a Hold group at the
 // bottom for agents waiting on someone's reply, and a child row for each running
@@ -435,7 +435,8 @@ export default class Agents extends View {
     const tabs = spaces().flatMap(s => s.tabs);
     // The agent's own title is the task it works on. It wins over a tab name that
     // is only `folder \u00b7 program`, the automatic one, which says nothing the
-    // space does not.
+    // space does not. A tab named like its space is kept, `herdr-application-title.sh`
+    // names a session after its space on purpose, so a row reads the same every time.
     const task = (a) => {
       const own = clean(a.title);
       const telling = own && own !== a.program?.name && !/^[~/]|^[A-Za-z]:\\/.test(own) && !own.includes("@") && own.toLowerCase() !== a.program?.key;
@@ -444,7 +445,7 @@ export default class Agents extends View {
     const label = (a) => {
       const tab = tabs.find(tab => tab.id === a.tab);
       const shown = tab ? title(tab, lead(tab)) : a.title || a.program?.name || "";
-      const automatic = shown === a.space_name || shown.endsWith(` \u00b7 ${a.program?.name}`);
+      const automatic = shown.endsWith(` \u00b7 ${a.program?.name}`);
       return automatic ? task(a) ?? shown : shown;
     };
     const detail = new Map(list.map(a => [a.address, /^\d+$/.test(label(a)) ? null : label(a)]));
