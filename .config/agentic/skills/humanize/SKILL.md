@@ -90,6 +90,7 @@ Mix short and long sentences. A single fragment is fine where a person would use
 2. Read it aloud and ask what still sounds generated.
 3. Search again for the tells that survive a rewrite most: not-X-but-Y contrasts, one-line closers, triads, dashes, comma splices, and bold labels. A rewrite that still opens with "Moreover" or "Επιπλέον" hasn't been humanized.
 4. Check the prose against "Plain words" in `communication.md`: short everyday words, no word that does not change the meaning, active voice with a named actor, no stock figure of speech, no achievement words.
+5. For a chat message or email the user sends as their own, check every line of "The user's voice", length first, a draft longer than about a third of its first version is not ready.
 
 Never fabricate new facts, examples, or personal anecdotes the user didn't supply. Restructure and rephrase only.
 

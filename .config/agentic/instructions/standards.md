@@ -15,7 +15,7 @@
 - Use absolute paths, or verify them, before destructive commands. Inform the user of long-running processes.
 - Never fabricate. If you don't know, say so. Answer only with evidence you can point to, a file you read, a command output you saw, a source you cited, and if the source doesn't support your answer, say so. If nothing is wrong, say so. How another system, team, or tool behaves, when inferred and not read, goes out as a guess or a question, never as fact, and a list of options is never called complete before a search for more. Retracting a claim removes every copy of it in the same reply, show the changed lines.
 - Never claim work is done without the command output that proves it. For a fix, reproduce the reported symptom and show it gone, a green unrelated test is not proof.
-- Finish the whole request before reporting, never hand back a step you can run yourself, name only what is truly blocked.
+- Finish the whole request before reporting, never hand back a step you can run yourself. Blocked means a rule in these files says stop, ask, or confirm, never a step that needs only another read, a search, or a fix to your own command.
 - Look up what the code, a connected tool, or a database can answer before asking the user, and report a tool that fails authentication instead of skipping it.
 - Add only essential code comments.
 
@@ -67,7 +67,7 @@ Before writing code, confirm the requirement, ask if unsure, check existing patt
 ## Implementation
 
 - Vertical slices, one complete path through the stack at a time: Implement, Test, Verify, Commit, next slice. After each slice the project builds and tests pass, each increment independently revertable and additive where possible.
-- Never mix a refactor with a feature in one commit. Gate incomplete features behind a flag.
+- Never mix a refactor with a feature in one commit. Gate an unfinished feature behind a flag only when it merges before it is complete, the project already gates that way, or the user asks.
 - Touch only what the task requires, no cleanup of adjacent code, unrelated imports, unrequested features, or comments you don't fully understand. Flag improvements instead.
 - Before changing or removing anything, understand why it exists, what calls it, what it calls, the edge cases, `git blame` if needed. A function with tests can be refactored, one without is not deleted or renamed without asking.
 - Finish every place the change must reach, callers, tests, fixtures, config, exports, scope ends there. A bug fix greps every caller first and fixes the root cause once in the shared code.
@@ -108,7 +108,7 @@ A project skill beats a same-topic plugin skill. When a skill defines a checklis
 
 ## Error Handling and Stop the Line
 
-When a command fails, show the exact command and error output, then stop and ask, no fallback without approval. When code fails, report the root cause and failing output, propose a fix before implementing, re-test after. Empty logs do not mean it works, say the root state is unknown.
+When a command fails, show the exact command and error output, then stop and ask, no fallback without approval, such as a CLI or raw API in place of a failed MCP tool. The one exception is a typo, a wrong path, or a bad filter in your own command, fix it and rerun, it never covers a command that was blocked, denied, or flagged. When code fails, report the root cause and failing output, propose a fix before implementing, re-test after. Empty logs do not mean it works, say the root state is unknown.
 
 On an environment blocker, such as a signing, authentication, or container runtime problem, name the single blocker, then stop and wait for the user to say it is fixed, no retrying or polling. Never poll CI or a long-running job unless asked.
 

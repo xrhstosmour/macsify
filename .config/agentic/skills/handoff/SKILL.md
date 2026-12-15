@@ -16,7 +16,7 @@ description: >
 - User is pausing work and wants to preserve state for a later session.
 - User says "I need to switch context" or "summarize where we are".
 
-Write a handoff document summarizing the current conversation so a fresh agent can continue the work. Save to the temporary directory of the user's OS, not the current workspace.
+Write a handoff document summarizing the current conversation so a fresh agent can continue the work. Save to `~/Desktop/handovers/`, not the current workspace.
 
 ## Process
 
@@ -32,5 +32,5 @@ Write a handoff document summarizing the current conversation so a fresh agent c
 - Redact any sensitive information, such as API keys, passwords, or personally identifiable information.
 - Include a "suggested skills" section recommending which skills the next agent should invoke.
 - If the user passed arguments, treat them as a description of what the next session will focus on and tailor the doc accordingly.
-- Save to the OS temporary directory with a descriptive name: `<tmpdir>/handoff-<timestamp>.md`.
+- Save as `~/Desktop/handovers/<topic>.md`, named after the topic only, with no task ID or date in the file name or title, and create the folder when it is missing.
 - Tell the user the absolute path of the saved file.
