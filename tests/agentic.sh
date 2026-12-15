@@ -171,11 +171,11 @@ enable_claude_plugin "$installed" "xcode@claude-plugins-official" 2>/dev/null
 [ "$(cat "$installed")" = "not json" ] || fail "a broken settings file was changed when enabling a plugin"
 
 # Only a turned on plugin that is not installed is reported, a missing or broken installed list installs them all.
-printf '{"enabledPlugins":{"swift-lsp@claude-plugins-official":true,"claude-hud@claude-hud":true,"off@claude-hud":false}}\n' >"$installed"
+printf '{"enabledPlugins":{"swift-lsp@claude-plugins-official":true,"html-plan@claude-community":true,"off@claude-community":false}}\n' >"$installed"
 installed_plugins="$TEST_DIRECTORY/installed_plugins.json"
-printf '{"plugins":{"claude-hud@claude-hud":[{"scope":"user"}]}}\n' >"$installed_plugins"
+printf '{"plugins":{"html-plan@claude-community":[{"scope":"user"}]}}\n' >"$installed_plugins"
 [ "$(missing_claude_plugins "$installed" "$installed_plugins")" = "swift-lsp@claude-plugins-official" ] || fail "missing plugins were $(missing_claude_plugins "$installed" "$installed_plugins")"
-[ "$(missing_claude_plugins "$installed" "$TEST_DIRECTORY/missing.json" | sort | tr '\n' ' ')" = "claude-hud@claude-hud swift-lsp@claude-plugins-official " ] || fail "a missing installed list did not report every plugin"
+[ "$(missing_claude_plugins "$installed" "$TEST_DIRECTORY/missing.json" | sort | tr '\n' ' ')" = "html-plan@claude-community swift-lsp@claude-plugins-official " ] || fail "a missing installed list did not report every plugin"
 printf 'not json' >"$installed_plugins"
 [ "$(missing_claude_plugins "$installed" "$installed_plugins" | wc -l | tr -d ' ')" = 2 ] || fail "a broken installed list did not report every plugin"
 
