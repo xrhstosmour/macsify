@@ -234,7 +234,8 @@ Run these against your output before presenting. If any fails, iterate first.
 - Squint test, blur your eyes: hierarchy still readable? Nothing jumping out harshly?
 - Signature test, point to five specific elements where your signature appears. "The overall feel" doesn't count.
 - Token test, read your `CSS` variables aloud: do they belong to this product's world, or any project?
-- Width test, load the page at 375, 768, 1024 and 1440 pixels wide: no horizontal scroll, no clipped text, chips and labels wrap. Zoom stays on, never `user-scalable=no` or `maximum-scale=1` in the viewport tag.
+- Width test, load the page at 375, 768, 1024 and 1440 pixels wide: no horizontal scroll, no clipped text, chips and labels wrap. Zoom stays on, never `user-scalable=no` or `maximum-scale=1` in the viewport tag. Repeat the narrowest width in the longest locale the app ships, and check that the font covers every script it ships, a missing glyph falls back to a system font in the middle of a word.
+- Screenshot test, open every screenshot and visual diff a run writes: a green run proves the code ran, only looking proves the page is right.
 
 ## 14. Suggest and Ask
 
