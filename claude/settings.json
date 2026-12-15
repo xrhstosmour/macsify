@@ -253,6 +253,14 @@
             "command": "bash ~/.config/agentic/hooks/herdr-application-status.sh working"
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/.config/agentic/hooks/herdr-application-subagents.sh"
+          }
+        ]
       }
     ],
     "SessionStart": [
@@ -265,6 +273,14 @@
           {
             "type": "command",
             "command": "bash ~/.config/agentic/hooks/herdr-application-resume.sh save claude"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/.config/agentic/hooks/herdr-application-subagents.sh"
           }
         ]
       }
@@ -291,6 +307,14 @@
             "command": "bash ~/.config/agentic/hooks/herdr-application-title.sh"
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/.config/agentic/hooks/herdr-application-subagents.sh"
+          }
+        ]
       }
     ],
     "SessionEnd": [
@@ -305,6 +329,14 @@
             "command": "bash ~/.config/agentic/hooks/herdr-application-resume.sh end"
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/.config/agentic/hooks/herdr-application-subagents.sh"
+          }
+        ]
       }
     ],
     "PreToolUse": [
@@ -317,6 +349,15 @@
             "onFailure": "block"
           }
         ]
+      },
+      {
+        "matcher": "Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/.config/agentic/hooks/herdr-application-subagents.sh"
+          }
+        ]
       }
     ],
     "PostToolUse": [
@@ -325,6 +366,36 @@
           {
             "type": "command",
             "command": "bash ~/.config/agentic/hooks/herdr-application-status.sh working"
+          }
+        ]
+      },
+      {
+        "matcher": "Agent|TaskStop",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/.config/agentic/hooks/herdr-application-subagents.sh"
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/.config/agentic/hooks/herdr-application-subagents.sh"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/.config/agentic/hooks/herdr-application-subagents.sh"
           }
         ]
       }
