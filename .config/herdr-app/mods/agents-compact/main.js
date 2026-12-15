@@ -11,8 +11,8 @@
 // blocked rows, a drop across a line pins, holds or frees a row, the
 // Priority sort replaced by Fixed order, one list without headers, lines
 // setting pinned rows apart on top and held ones at the bottom, in the order
-// rows are dragged into, a pin or a palm on a pinned or held row, and pin and
-// hold take the status mark's place on hover so the row never shifts. Cloned from `Herdr` app
+// rows are dragged into, and the palm, the pin and the status mark each in a
+// column of its own at the row's end, filled on hover, so they always line up. Cloned from `Herdr` app
 // 0.1.12, the version is also in `mod.json`. Recheck against the shipped mod
 // after an app update.
 //
@@ -478,6 +478,9 @@ export default class Agents extends View {
       const isHeld = byPriority ? heldOf(a) : held.includes(a);
       const idle = (a.status === "idle" || a.status === null || isHeld) && !a.focused;
       const canDrag = draggable.includes(a);
+      const hovered = this.hovered === a.address;
+      // The buttons are 13 wide plus 2 of padding on each side.
+      const column = (show, button) => div().w(17).flex_none().when(show, (el) => el.child(button));
       const pin = div()
         .id(`pin-${a.address}`)
         .flex_none()
@@ -582,16 +585,14 @@ export default class Agents extends View {
           // working one ran. Minutes at most, redrawn every 30 seconds, so it changes once a minute.
           .when(Boolean(when) && !isHeld && (a.status === "working" || a.status === "blocked"), el => el.child(div().flex_none()
             .text_color(a.status === "blocked" ? t.blocked : t.dim).child(`(${duration(now - when)})`))))
-        // Without groups, the pin or palm buttons stay on the row as its marks, a click undoes them.
-        .when(byPriority && isPinned, el => el.child(pin))
-        .when(byPriority && isHeld, el => el.child(hold))
         .when(Boolean(machine), el => el.child(div().text_size(10).text_color(t.dim).child(machine)))
         .when(subs.length > 0, el => el.child(fold(a, subs)))
-        // One slot of a fixed width, the status mark or, on hover, the hold and pin not already shown.
-        .child(h_flex().w(40).flex_none().gap(2).items_center().justify_end()
-          .when(this.hovered === a.address && (byPriority ? !isHeld : !isPinned), el => el.child(hold))
-          .when(this.hovered === a.address && !(byPriority && isPinned), el => el.child(pin))
-          .when(this.hovered !== a.address, el => el.child(this.status(t, a))));
+        // The palm, the pin and the status mark each keep a column of a fixed width at the end,
+        // reserved on every row, so they line up and a hover only fills an empty one. Without
+        // groups, the palm and pin stay on a held or pinned row as its marks, a click undoes them.
+        .child(column(byPriority ? isHeld || hovered : hovered && !isPinned, hold))
+        .child(column((byPriority && isPinned) || hovered, pin))
+        .child(h_flex().w(14).flex_none().items_center().justify_center().child(this.status(t, a)));
     };
 
     // Groups in list order: spaces (grouped) or priority sections. Agents of a
