@@ -210,8 +210,8 @@ When the user says they're starting a step's work, set that item's `Status` to t
 
 ### 8. Link the closing PR
 
-- **Same-repo PR**: this is automatic, no extra action needed here. A PR body containing a closing keyword (`Closes #N`, `Fixes #N`, `Resolves #N`) auto-populates the issue's `Linked pull requests` field and auto-closes the issue on merge. This is exactly the `Why: Resolves [...]` line `manage-github-pr`'s PR body template already writes, no separate command required.
-- **Cross-repo PR** (issue in one repo, PR in another): GitHub does not auto-link these. Append a `**Pull requests**` section to the issue body, matching the reference board's format exactly, one line per PR: URL, short description, status. This fetch/splice/overwrite is done inline here rather than delegated to `manage-github-issue`, because it needs the specific "append a `**Pull requests**` section without disturbing existing content" behavior, which isn't a generic `manage-github-issue` operation, this is a project-specific variant of issue-body editing, not an accidental duplication:
+- Same-repo PR: this is automatic, no extra action needed here. A PR body containing a closing keyword (`Closes #N`, `Fixes #N`, `Resolves #N`) auto-populates the issue's `Linked pull requests` field and auto-closes the issue on merge. This is exactly the `Why: Resolves [...]` line `manage-github-pr`'s PR body template already writes, no separate command required.
+- Cross-repo PR (issue in one repo, PR in another): GitHub does not auto-link these. Append a `**Pull requests**` section to the issue body, matching the reference board's format exactly, one line per PR: URL, short description, status. This fetch/splice/overwrite is done inline here rather than delegated to `manage-github-issue`, because it needs the specific "append a `**Pull requests**` section without disturbing existing content" behavior, which isn't a generic `manage-github-issue` operation, this is a project-specific variant of issue-body editing, not an accidental duplication:
 
   ```
   **Pull requests**
@@ -232,7 +232,7 @@ When the user says they're starting a step's work, set that item's `Status` to t
   ```
 
   Show the complete new body to the user before running `issue edit` and get approval, `gh issue edit --body-file` is a full-body overwrite at the API level even though it reads as an append to the user.
-- **Optional, not default**: `gh pr edit <PR#> --add-project "<Board Title>"` adds the PR itself as a board item. The reference board never does this (all items are issues, zero are PRs). Only do this if the user explicitly asks.
+- Optional, not default: `gh pr edit <PR#> --add-project "<Board Title>"` adds the PR itself as a board item. The reference board never does this (all items are issues, zero are PRs). Only do this if the user explicitly asks.
 
 ### 9. Mark Done
 

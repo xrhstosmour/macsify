@@ -303,8 +303,8 @@ gh label list --repo "$repo"
 
 Do not classify with a keyword grep against the title, a specific, non-generic title (the style `versioning.md` asks for) often carries no literal "fix"/"bug"/"add" substring even when it clearly is one of those things. Pick the best-fitting existing label by judgment instead, grounded in two signals together:
 
-1. **This PR's actual content.** Its title, its commit messages, and why the change was made, the reasoning already established earlier in this conversation, not just literal words in the title.
-2. **This repo's own labeling precedent.** How labels have actually been applied to this user's recent PRs here, to learn the repo's conventions rather than guessing from generic label names:
+1. This PR's actual content. Its title, its commit messages, and why the change was made, the reasoning already established earlier in this conversation, not just literal words in the title.
+2. This repo's own labeling precedent. How labels have actually been applied to this user's recent PRs here, to learn the repo's conventions rather than guessing from generic label names:
    ```bash
    gh pr list --repo "$repo" --state all --limit 30 --json title,labels
    ```
