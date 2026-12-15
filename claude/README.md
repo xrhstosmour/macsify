@@ -6,7 +6,6 @@ Global `Claude Code` configuration, copied to `~/.claude/` by `setup/agentic.sh`
 | ---- | ------- |
 | `settings.json` | Global settings, merged with the machine's own keys, see below |
 | `keybindings.json` | Key bindings |
-| `plugins/claude-hud/config.json` | `claude-hud` status line configuration |
 | `agents/explore.md` | Override of the built-in `Explore` subagent, model injected from `.config/agentic/models.txt` |
 | `mcp-read-tools.json` | Read-only MCP tools allowed without a prompt |
 
@@ -18,6 +17,10 @@ After the copy, `setup/agentic.sh` allows the tools of `mcp-read-tools.json` und
 
 `setup/agentic.sh` installs each plugin `settings.json` turns on that is not installed yet, since an `enabledPlugins` entry never downloads one.
 On the personal profile only, it installs Apple's `xcode` plugin with `claude plugin install --yes` and enables it again after each copy, since it links from the installed Xcode. Allowing external agents in Xcode's Intelligence settings stays a manual step.
+
+## Status line
+
+`statusLine` runs `.config/agentic/hooks/statusline.sh`, which prints the branch, the session name, the model and effort, context, and the 5h and 7d rate limits from the JSON Claude Code sends, with only `jq` and `git`. It caches the session name in `TMPDIR` and reads only the transcript bytes added since its last run, transcripts reach gigabytes. It replaced the `claude-hud` plugin on 2026-12-15, and `setup/agentic.sh` uninstalls that plugin where it is still installed.
 
 ## Code Mode
 
