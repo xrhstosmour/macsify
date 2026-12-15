@@ -67,7 +67,7 @@ Before writing code, confirm the requirement, ask if unsure, check existing patt
 ## Implementation
 
 - Vertical slices, one complete path through the stack at a time: Implement, Test, Verify, Commit, next slice. After each slice the project builds and tests pass, each increment independently revertable and additive where possible.
-- Never mix a refactor with a feature in one commit. Gate incomplete features behind a flag.
+- Never mix a refactor with a feature in one commit. Gate an unfinished feature behind a flag only when it merges before it is complete, the project already gates that way, or the user asks.
 - Touch only what the task requires, no cleanup of adjacent code, unrelated imports, unrequested features, or comments you don't fully understand. Flag improvements instead.
 - Before changing or removing anything, understand why it exists, what calls it, what it calls, the edge cases, `git blame` if needed. A function with tests can be refactored, one without is not deleted or renamed without asking.
 - Finish every place the change must reach, callers, tests, fixtures, config, exports, scope ends there. A bug fix greps every caller first and fixes the root cause once in the shared code.
