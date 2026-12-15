@@ -5,7 +5,8 @@
 // own title, the space name only when there is none, a pinned terminal
 // staying in Pinned while its recorded agent runs unreported, and pinned agents
 // kept in the order they are dragged into, saved per mod, and a Hold group at the
-// bottom for agents waiting on someone's reply. Cloned from `Herdr` app
+// bottom for agents waiting on someone's reply, and a child row for each running
+// `Claude Code` subagent, read from terminal labels. Cloned from `Herdr` app
 // 0.1.12, the version is also in `mod.json`. Recheck against the shipped mod
 // after an app update.
 //
@@ -21,6 +22,9 @@ import { agents, terminals, panes, focused, spaces, run, hc, theme, shared, setS
 // survives a restart and ends with the terminal, written through `hc label`
 // since no `run` command sets a label. It takes a `machine/t7` address as is.
 const HOLD_LABEL = "agents.hold";
+
+// A running `Claude Code` subagent, kept by its hook as one label on the parent terminal.
+const SUBAGENT_LABEL = /^agents\.(call|subagent)\.([A-Za-z0-9_-]{1,64})$/;
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -276,9 +280,13 @@ export default class Agents extends View {
     run("terminal.peek", { terminal: addr });
   }
 
-  // Live sub-agents of `addr`, depth first, each with the tree lines in front of it.
+  // Live sub-agents of `addr`, running `Claude Code` subagents included, depth
+  // first, each with the tree lines in front of it.
   tree(all, addr, lead = []) {
-    const kids = all.filter((k) => k.parent === addr && k.state === "live");
+    const kids = [
+      ...all.filter((k) => k.parent === addr && k.state === "live"),
+      ...this.subagents(all, addr),
+    ];
     return kids.flatMap((k, i) => {
       const last = i === kids.length - 1;
       return [
@@ -286,6 +294,27 @@ export default class Agents extends View {
         ...this.tree(all, k.address, [...lead, last ? "" : "│"]),
       ];
     });
+  }
+
+  // A `Claude Code` subagent is not a terminal, so
+  // `herdr-application-subagents.sh` keeps each one as a label on its parent.
+  subagents(all, addr) {
+    if (!this.listed.has(addr)) return [];
+    const labels = all.find((k) => k.address === addr)?.labels ?? {};
+    return Object.entries(labels).flatMap(([key, value]) => {
+      const id = SUBAGENT_LABEL.exec(key)?.[2];
+      if (!id) return [];
+      try {
+        const { type, description, since } = JSON.parse(value);
+        const name = [type, description].filter(Boolean).join(" · ");
+        return [{
+          address: `${addr}/subagent/${id}`, parent: addr, subagent: true,
+          state: "live", status: "working", name, since: Number(since) || 0,
+        }];
+      } catch {
+        return [];
+      }
+    }).sort((x, y) => x.since - y.since);
   }
 
   subRow(t, s, shown, compact) {
@@ -305,7 +334,7 @@ export default class Agents extends View {
       .text_size(12.5)
       .when(on, (el) => el.bg(t.raised))
       .hover((s) => s.bg(t.hover))
-      .on_click(() => this.peek(k.address))
+      .on_click(() => this.peek(k.subagent ? k.parent : k.address))
       .children(s.lines.map(l => div().self_start().mt(-4).w(9).h(17).mr(4).flex_none()
         .when(Boolean(l), el => el.border_l(1.5).border_color(t.input))
         .when(l === "└" || l === "├", el => el.border_b(1.5).rounded_bl(6))))

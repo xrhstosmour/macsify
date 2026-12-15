@@ -3,7 +3,7 @@
 Plain `bash` tests, all run by `.github/workflows/lint.yml` next to the `shellcheck`, `fish` and `JSON` checks. Everything else in the repository has no automated test.
 
 - `herdr.sh`: the pinned community mods are never overwritten once installed, the vendored ones are copied again on every run, the replaced `roundup` mods are removed, and a failing check is reported.
-- `worktree-cleanup-application.sh`, `tab-names.sh`, `pull-request.sh`, `herdr-application-status.sh` and `herdr-application-resume.sh`: see `.config/herdr-app/README.md`.
+- `worktree-cleanup-application.sh`, `tab-names.sh`, `pull-request.sh`, `herdr-application-status.sh`, `herdr-application-resume.sh` and `herdr-application-subagents.sh`: see `.config/herdr-app/README.md`.
 - `agentic.sh`: personal skills are removed whatever the line ending, a review script gone from the repository is removed from the installed copy, the old watcher cache is moved once and never over the new one, the `opencode.json` agent models are injected, a plugin enabled by setup keeps the committed ones, only a committed plugin not installed yet is installed, and the committed MCP read tools are allowed only under a server whose `url` has their committed public host or a host of the trusted hosts file, none without that file, and `~/.claude/machine-settings.json` adds only its denied servers and skill overrides, without duplicates, a committed override winning, a missing or broken file changing nothing.
 - `auto-session-title.sh`: the title hook stops rescanning a transcript whose answer cannot change.
 - `webfetch-guard.sh`: the `Claude Code` hook and the `opencode` plugin block the same hosts, userinfo, trailing-dot and non-ASCII forms included, and the plugin caps `bash` output.
