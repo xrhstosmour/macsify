@@ -168,6 +168,16 @@ export function tone(t, status) {
   return t[status] ?? t.unknown;
 }
 
+// One fixed slot at the end of a row, so a status change never shifts it: a faint
+// dot while working, one in the blocked color when it needs you, a ring once done, empty when idle.
+function slot(t, status) {
+  const mark = status === "working" ? div().size(5).rounded(3).bg(tone(t, status)).opacity(0.7)
+    : status === "blocked" ? div().size(7).rounded(4).bg(tone(t, status))
+    : status === "done" ? div().size(7).rounded(4).border_1().border_color(tone(t, status))
+    : null;
+  return h_flex().size(10).flex_none().items_center().justify_center().when(Boolean(mark), (el) => el.child(mark));
+}
+
 const NEW_FOLDER = "New folder";
 
 // A path's last folder name: "~/Projects/herdr/" gives "herdr"; "~" or "/" give "".
@@ -512,7 +522,7 @@ export default class Spaces extends View {
     const target = this.pressed !== null && this.overFolder === f.id;
     // A folder dragged over this one: a line where it would go, as for spaces.
     const moving = this.moving, aimed = moving && moving.id !== f.id && this.overMove === f.id;
-    // As tall as a space's row, with an 18px tile where a space has its avatar.
+    // As tall as a space's row.
     const head = h_flex().relative().id(`folder-${f.id}`).h(30).flex_none().px(collapsed ? 2 : 8).gap(9).items_center().rounded(8)
       .text_color(t.foreground).cursor_pointer()
       .when(target, (el) => el.bg(t.selected).border_1().border_color(t.accent))
@@ -534,22 +544,24 @@ export default class Spaces extends View {
       })
       .on_click(() => this.toggleFolder(machine, f.id))
       .on_mouse_down("right", () => openOverlay({ mod: "space-folders", kind: "popup", width: 210, height: 160, props: { folderMenu: f.id, machine } }));
-    // Built like a space's avatar: a filled 18px tile in the folder's color, its mark in white.
-    const tile = h_flex().size(18).flex_none().rounded(5).items_center().justify_center().bg(f.color ? (MARK[f.color] ?? f.color) : t.dim)
-      .child(svg("mods/workspace-chrome/folder.svg").size(13).text_color("#ffffff"));
-    if (collapsed) return head.justify_center().child(tile);
+    const color = f.color ? (MARK[f.color] ?? f.color) : t.dim;
+    // Collapsed, the sidebar shows only the folder, so it keeps a filled tile with a folder mark.
+    if (collapsed) {
+      return head.justify_center().child(h_flex().size(18).flex_none().rounded(5).items_center().justify_center().bg(color)
+        .child(svg("mods/workspace-chrome/folder.svg").size(13).text_color("#ffffff")));
+    }
     return head
-      .child(tile)
+      .child(div().size(6).rounded(3).flex_none().bg(color))
       .child(div().flex_1().min_w(0).truncate().font_medium().child(f.name))
-      // Folded, it still says when something in it is running or needs you.
-      .when(f.folded && Boolean(status), (el) => el.child(div().flex_none().text_color(tone(t, status)).child(glyph(status))))
       .child(h_flex().flex_none().items_center()
         .child(div().id(`folder-add-${f.id}`).flex_none().px(4).rounded(4).text_color(t.dim).hover((s) => s.bg(t.hover).text_color(t.foreground))
         .on_click((_e, cx) => { cx.stop_propagation(); newSpaceIn(machine, f.id); }).child("+"))
         .child(div().id(`folder-worktree-${f.id}`).flex_none().px(3).rounded(4).text_color(t.dim).hover((s) => s.bg(t.hover).text_color(t.foreground))
         .on_click((_e, cx) => { cx.stop_propagation(); newWorktreeIn(machine, f.id); }).child(svg("mods/workspace-chrome/branch.svg").size(12))))
       .child(div().flex_none().text_size(11.5).text_color(t.dim).child(String(inside.length)))
-      .child(svg(`mods/workspace-chrome/chevron-${f.folded ? "right" : "down"}.svg`).size(11).flex_none().text_color(t.dim));
+      .child(svg(`mods/workspace-chrome/chevron-${f.folded ? "right" : "down"}.svg`).size(11).flex_none().text_color(t.dim))
+      // Folded, it still says when something in it is running or needs you.
+      .child(slot(t, f.folded ? status : null));
   }
 
   folderMenuView(t) {
@@ -681,12 +693,13 @@ export default class Spaces extends View {
     ];
   }
 
-  // The repo and branch text is hidden here, only the arrows are drawn, the locals
-  // below are upstream's and kept so a diff against upstream stays one change.
+  // The repo and branch text is hidden here, only dim numbers are drawn, commits behind
+  // at rest and ahead too on hover. The locals below are upstream's and kept so a diff
+  // against upstream stays one change.
   // Only what's unusual, after the name: "herdr \u00b7 spike \u21912 \u21931". The repo or
   // branch goes when the name already says it (a worktree is named after its branch),
   // and master/main go: nearly every space is on one.
-  gitTail(g, tree, name, t) {
+  gitTail(g, tree, name, t, hovered) {
     const raw = g.branch ?? "detached";
     const same = (a) => a.toLowerCase() === name.toLowerCase();
     const branch = same(raw) || raw === "master" || raw === "main" ? "" : raw;
@@ -698,11 +711,10 @@ export default class Spaces extends View {
       .gap(5)
       .justify_end()
       .items_center()
-      .text_size(11.5)
+      .text_size(10.5)
       .text_color(t.dim)
-      // Repo and branch text hidden on purpose, the arrows below stay.
-      .when(g.ahead > 0, (el) => el.child(div().flex_none().text_color(t.ansi2).child(`\u2191${g.ahead}`)))
-      .when(g.behind > 0, (el) => el.child(div().flex_none().text_color(t.ansi1).child(`\u2193${g.behind}`)));
+      .when(hovered && g.ahead > 0, (el) => el.child(div().flex_none().child(`${g.ahead}\u2191`)))
+      .when(g.behind > 0, (el) => el.child(div().flex_none().child(`${g.behind}\u2193`)));
   }
 
   // A space named like its folder repeats it, so the row says its branch instead.
@@ -731,6 +743,12 @@ export default class Spaces extends View {
       .rounded(8)
       .when(on, (el) => el.bg(t.selected))
       .when(!on, (el) => el.hover((s) => s.bg(t.hover)))
+      // Hover only reveals the ahead count, so a row without one never redraws the sidebar.
+      .when(g?.ahead > 0, (el) => el.on_hover((over, cx) => {
+        if (over) this.hovered = w.id;
+        else if (this.hovered === w.id) this.hovered = null;
+        cx.notify();
+      }))
       .when(this.pressed === i && this.over !== i, (el) => el.opacity(0.5))
       .when(this.pressed !== null && this.over === i && this.pressed !== i, (el) => el.child(
         div().absolute().left(0).right(0).h(2).bg(t.accent)
@@ -768,11 +786,16 @@ export default class Spaces extends View {
           // Inside a folder the main checkout and its worktrees sit level, told apart by a symbol.
           // A worktree whose main checkout has no space of its own is still a worktree.
           .when(Boolean(tree) && !inFolder, el => el.pl(22))
-          .when(Boolean(tree) || inFolder, el => el.child(svg(`mods/workspace-chrome/${tree || g?.linked ? "branch" : "terminal"}.svg`).size(13).flex_none().text_color(t.dim)))
-          .when(!tree && !inFolder, el => el.child(h_flex().size(18).flex_none().rounded(5).bg(fill).items_center().justify_center().text_size(10.5).font_bold().text_color("#ffffff").child([...w.name][0]?.toUpperCase() ?? "?")))
-          // Never cut or wrapped, a wider sidebar shows the whole name.
-          .child(div().flex_shrink(0).text_color(t.foreground).child(this.rowName(w, g, tree, folder)))
-          .child(g ? this.gitTail(g, tree, w.name, t) : div().flex_1()),
+          .when(Boolean(tree) || inFolder, el => el.child(svg(tree || g?.linked ? "mods/space-folders/fork.svg" : "mods/workspace-chrome/chevron-right.svg")
+            .size(12).flex_none().text_color(on ? t.muted : t.dim)))
+          // A space outside a folder shows a small dot in its color.
+          .when(!tree && !inFolder, el => el.child(div().size(6).rounded(3).flex_none().bg(fill)))
+          // Never cut or wrapped, a wider sidebar shows the whole name. Dim, the open
+          // space bright, one that needs you in the blocked color.
+          .child(div().flex_shrink(0).text_color(on ? t.foreground : w.status === "blocked" ? tone(t, "blocked") : t.muted)
+            .child(this.rowName(w, g, tree, folder)))
+          .child(g ? this.gitTail(g, tree, w.name, t, this.hovered === w.id) : div().flex_1())
+          .child(slot(t, w.status)),
       );
   }
 
