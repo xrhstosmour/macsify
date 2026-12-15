@@ -8,6 +8,10 @@
 # Never overwrites a manual `/rename`. Runs the actual generation in the
 # background so it never adds latency to the triggering turn.
 
+# In a `Herdr` app terminal the space names the session, through
+# `herdr-application-title.sh`, so no call is spent on a title that would differ.
+[ -z "${HC_TERMINAL_ID:-}" ] || exit 0
+
 input=$(cat)
 transcript_path=$(echo "$input" | jq -r '.transcript_path // empty')
 session_id=$(echo "$input" | jq -r '.session_id // empty')

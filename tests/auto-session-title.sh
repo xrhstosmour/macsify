@@ -14,6 +14,8 @@ HOOK_SCRIPT="$TESTS_SCRIPT_DIRECTORY/../.config/agentic/hooks/auto-session-title
 TEST_DIRECTORY=$(mktemp -d)
 trap 'rm -rf "$TEST_DIRECTORY"' EXIT
 export TMPDIR="$TEST_DIRECTORY"
+# The cases below are outside a `Herdr` app terminal, even when the test runs in one.
+unset HC_TERMINAL_ID
 
 failures=0
 
@@ -86,6 +88,17 @@ prompt_failed_session
 prompt_failed_session
 if [ "$(wc -l <"$calls" | tr -d ' ')" != 3 ] || [ ! -e "$failed_lock" ]; then
   echo "FAIL: title calls kept failing past three tries, got $(wc -l <"$calls" | tr -d ' ') calls"
+  failures=$((failures + 1))
+fi
+
+# In a `Herdr` app terminal the space names the session, no `claude` call is made.
+: >"$calls"
+app="$TEST_DIRECTORY/app.jsonl"
+cp "$failed" "$app"
+jq -n --arg transcript "$app" '{session_id: "app", transcript_path: $transcript}' | HC_TERMINAL_ID=t1 PATH="$TEST_DIRECTORY/bin:$PATH" bash "$HOOK_SCRIPT"
+sleep 0.3
+if [ -s "$calls" ] || [ -e "$TEST_DIRECTORY/agentic-auto-session-title-app" ]; then
+  echo "FAIL: a session in a Herdr app terminal was titled by a claude call"
   failures=$((failures + 1))
 fi
 
