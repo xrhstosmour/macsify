@@ -126,7 +126,8 @@ fetch-artwork = true
 show-full-name = false
 
 [widgets.default.bluetooth]
-show-battery = true
+# The popup already lists each device's battery.
+show-battery = false
 hide-when-off = false
 
 [widgets.default.network]
