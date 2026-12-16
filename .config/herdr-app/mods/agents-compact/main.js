@@ -16,7 +16,7 @@
 // 0.1.12, the version is also in `mod.json`. Recheck against the shipped mod
 // after an app update.
 //
-// Agents in Fixed order or grouped by space, a folded parent colors its subagent count by the most urgent one.
+// Agents in Fixed order or grouped by space, a folded parent shows its subagent count in blue, red when one needs you.
 
 import { View, div, image, svg } from "gpui-kit";
 import { v_flex, h_flex, ScrollHandle } from "gpui-base";
@@ -402,7 +402,8 @@ export default class Agents extends View {
       return [r, ...subs.map((s) => this.subRow(t, s, shown))];
     };
 
-    // The fold chevron; folded, the count too, colored by the most urgent one.
+    // The fold chevron; folded, the count too, in blue so it never reads as the
+    // row's yellow working dot, red when a subagent needs you.
     const fold = (a, subs) => {
       const sts = subs.map((s) => kidStatus(s.t, this.listed));
       const top = sts.reduce((m, s) => ((RANK[s] ?? 0) > (RANK[m] ?? 0) ? s : m), null);
@@ -417,7 +418,7 @@ export default class Agents extends View {
         .items_center()
         .rounded(4)
         .text_size(11)
-        .text_color(open ? t.dim : (t[top] ?? t.dim))
+        .text_color(open ? t.dim : top === "blocked" ? t.blocked : t.ansi4)
         .cursor_pointer()
         .hover((s) => s.bg(t.hover).text_color(t.foreground))
         .on_click((_e, cx) => {
