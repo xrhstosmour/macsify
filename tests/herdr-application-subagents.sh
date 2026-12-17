@@ -7,7 +7,8 @@
 # stop clears every call and the subagents its running tasks miss, a session
 # end clears both, a compaction clears neither, an ID with other characters
 # writes nothing, a long description with control characters is cleaned and
-# cut, and no sweep touches `agents.hold` or `resume.record`. `hc` is a stub
+# cut, a label records the session transcript only as an absolute `.jsonl`
+# path, and no sweep touches `agents.hold` or `resume.record`. `hc` is a stub
 # that keeps the terminal's labels in a file as a `JSON` object.
 
 TESTS_SCRIPT_DIRECTORY=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -94,6 +95,18 @@ jq -nc --arg description "$(printf 'one\ntwo\tthree %s' "$long")" \
   '{hook_event_name: "PreToolUse", tool_use_id: "toolu_03", tool_input: {description: $description}}' |
   bash "$HOOK"
 has agents.call.toolu_03 'fromjson | (.description | length == 80 and (test("[[:cntrl:]]") | not) and startswith("one two three x"))' || fail "a long description with control characters was not cleaned and cut"
+
+# The session transcript goes into both labels, so a click finds the
+# subagent's own transcript, a path that is not an absolute `.jsonl` is left out.
+reset
+fire '{"hook_event_name":"PreToolUse","tool_use_id":"toolu_04","transcript_path":"/home/x/session.jsonl","tool_input":{"description":"x"}}'
+has agents.call.toolu_04 'fromjson | .transcript == "/home/x/session.jsonl"' || fail "a launch did not record the session transcript"
+fire '{"hook_event_name":"PostToolUse","tool_use_id":"toolu_04","transcript_path":"/home/x/session.jsonl","tool_response":{"status":"async_launched","agentId":"a4"},"tool_input":{"description":"x"}}'
+has agents.subagent.a4 'fromjson | .transcript == "/home/x/session.jsonl"' || fail "a background launch did not record the session transcript"
+fire '{"hook_event_name":"PreToolUse","tool_use_id":"toolu_05","transcript_path":"relative/session.jsonl","tool_input":{"description":"x"}}'
+has agents.call.toolu_05 'fromjson | has("transcript") | not' || fail "a relative transcript path was recorded"
+fire '{"hook_event_name":"PreToolUse","tool_use_id":"toolu_06","transcript_path":"/home/x/notes.txt","tool_input":{"description":"x"}}'
+has agents.call.toolu_06 'fromjson | has("transcript") | not' || fail "a transcript path without .jsonl was recorded"
 
 reset
 fire '{"hook_event_name":"PreToolUse","tool_use_id":"bad id=1","tool_input":{"description":"x"}}'
