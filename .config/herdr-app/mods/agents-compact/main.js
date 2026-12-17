@@ -368,11 +368,13 @@ export default class Agents extends View {
     };
     const labels = new Map(all.map((terminal) => [terminal.address, terminal.labels]));
     this.settleHolds(labels);
-    const heldOf = (a) => this.isHeld(a.address, labels);
+    // Pinned and held are one or the other, a pinned row's hold label, left by an
+    // older version, is ignored here and cleared by the next pin or hold click.
+    const labelHeld = (a) => this.isHeld(a.address, labels);
+    const heldOf = (a) => !a.pinned && labelHeld(a);
     let pinned = [], held = [], rest = [], zoneOf = null;
     if (byPriority) {
-      // Pinned on top and held at the bottom, a pinned one stays on top held or not,
-      // each part in the order its rows are dragged into.
+      // Pinned on top and held at the bottom, each part in the order its rows are dragged into.
       const sorted = [...list, ...this.offlinePins(all, list)].sort((x, y) => placeOf(x) - placeOf(y));
       pinned = sorted.filter((a) => a.pinned);
       held = sorted.filter((a) => !a.pinned && heldOf(a));
@@ -382,7 +384,6 @@ export default class Agents extends View {
       setAgentOrder(list.filter((a) => this.listed.has(a.address)).map((a) => a.address));
     } else {
       pinned = list.filter((a) => a.pinned).sort((x, y) => placeOf(x) - placeOf(y));
-      // A pinned agent stays in Pinned, held or not, it is already in view.
       held = list.filter((a) => !a.pinned && heldOf(a));
       rest = list.filter((a) => !a.pinned && !held.includes(a));
       setAgentOrder([...pinned, ...rest, ...held].map((a) => a.address));
@@ -495,6 +496,7 @@ export default class Agents extends View {
         .on_click((_e, cx) => {
           cx.stop_propagation();
           run("terminal.pin", { terminal: a.address, pinned: !isPinned });
+          if (labelHeld(a)) this.setHold(a.address, false, cx);
           // Pinned again later, it goes after the dragged ones, not back to its old place.
           if (!byPriority && isPinned && this.pinOrder.includes(a.address)) this.savePinOrder(this.pinOrder.filter((address) => address !== a.address));
           // The row moves away from under the pointer, and no hover-out comes.
@@ -516,6 +518,11 @@ export default class Agents extends View {
         .on_click((_e, cx) => {
           cx.stop_propagation();
           this.setHold(a.address, !isHeld, cx);
+          // Held, a pinned row leaves Pinned, as when it is dropped among held rows.
+          if (!isHeld && isPinned) {
+            run("terminal.pin", { terminal: a.address, pinned: false });
+            if (this.pinOrder.includes(a.address)) this.savePinOrder(this.pinOrder.filter((address) => address !== a.address));
+          }
           this.hovered = null;
           cx.notify();
         })
@@ -561,12 +568,13 @@ export default class Agents extends View {
           .on_mouse_up("left", (_e, cx) => {
             if (this.moving && this.moving.address !== a.address && this.overMove === a.address) {
               // Dropped among pinned or held rows, it becomes one, dropped in the middle, it stops
-              // being either. A pinned row dropped among held ones is unpinned and held.
+              // being either. A pinned row dropped among held ones is unpinned and held,
+              // a held row dropped among pinned ones is released and pinned.
               const dragged = zoneOf && list.find((x) => x.address === this.moving.address);
               const to = zoneOf?.(a);
               if (dragged && zoneOf(dragged) !== to) {
                 if (dragged.pinned !== (to === "pinned")) run("terminal.pin", { terminal: dragged.address, pinned: to === "pinned" });
-                if (to !== "pinned" && heldOf(dragged) !== (to === "held")) this.setHold(dragged.address, to === "held", cx);
+                if (labelHeld(dragged) !== (to === "held")) this.setHold(dragged.address, to === "held", cx);
               }
               this.reorder(this.moving.address, a.address, draggable);
             }
