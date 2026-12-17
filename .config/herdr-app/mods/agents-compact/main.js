@@ -7,7 +7,7 @@
 // kept in the order they are dragged into, saved per mod, and a Hold group at the
 // bottom for agents waiting on someone's reply, and a child row for each running
 // `Claude Code` subagent, read from terminal labels, folded into a count until
-// opened. Nothing in the list moves by itself: no spinner, a time only on working and
+// opened, a click opening its live transcript. Nothing in the list moves by itself: no spinner, a time only on working and
 // blocked rows, a drop across a line pins, holds or frees a row, the
 // Priority sort replaced by Fixed order, one list without headers, lines
 // setting pinned rows apart on top and held ones at the bottom, in the order
@@ -110,6 +110,8 @@ export default class Agents extends View {
     this.overMove = null;
     // Holds asked for but not yet echoed by core, address to wanted value.
     this.holding = new Map();
+    // Subagent IDs whose transcript view is starting, so a second click opens no second one.
+    this.viewing = new Set();
     // The list's position, held here instead of under its `ag-list` id, which the
     // shipped `agents` mod also uses, so its renders kept scrolling this one back.
     this.scroll = ScrollHandle.new();
@@ -272,6 +274,31 @@ export default class Agents extends View {
     run("terminal.peek", { terminal: addr });
   }
 
+  // A `Claude Code` subagent has no terminal, so its row opens a terminal that
+  // follows its own transcript through `subagent-view.sh`, one per subagent,
+  // found again by its `agents.view` label and removed once it exits. A row
+  // labelled without a transcript, or under an agent on another machine, where
+  // the transcript and the script are not on this one, shows its parent.
+  openSubagent(k, cx) {
+    if (!k.transcript || k.parent.includes("/")) return this.peek(k.parent);
+    const open = terminals().find((terminal) => terminal.state === "live" && terminal.labels?.["agents.view"] === k.id);
+    if (open) return this.peek(open.address);
+    if (this.viewing.has(k.id)) return;
+    this.viewing.add(k.id);
+    cx.spawn(async () => {
+      const result = await hc(["run", "--bg", "--json", "--no-parent", "--rm", "--label", `agents.view=${k.id}`,
+        "sh", "-c", 'exec bash "$HOME/.config/herdr-app/mods/agents-compact/subagent-view.sh" "$1" "$2" "$3"', "subagent-view", k.transcript, k.kind, k.id]).catch(() => null);
+      this.viewing.delete(k.id);
+      let address = null;
+      try {
+        address = JSON.parse(result?.stdout ?? "")?.address;
+      } catch {}
+      if (result?.code === 0 && address) return this.peek(address);
+      console.log(`agents-compact: subagent view for ${k.id} failed: ${result?.stderr ?? "not run"}`);
+      this.peek(k.parent);
+    });
+  }
+
   // Live sub-agents of `addr`, running `Claude Code` subagents included, depth
   // first, each with the tree lines in front of it.
   tree(all, addr, lead = []) {
@@ -294,14 +321,15 @@ export default class Agents extends View {
     if (!this.listed.has(addr)) return [];
     const labels = all.find((k) => k.address === addr)?.labels ?? {};
     return Object.entries(labels).flatMap(([key, value]) => {
-      const id = SUBAGENT_LABEL.exec(key)?.[2];
+      const [, kind, id] = SUBAGENT_LABEL.exec(key) ?? [];
       if (!id) return [];
       try {
-        const { type, description, since } = JSON.parse(value);
+        const { type, description, since, transcript } = JSON.parse(value);
         const name = [type, description].filter(Boolean).join(" · ");
         return [{
           address: `${addr}/subagent/${id}`, parent: addr, subagent: true,
           state: "live", status: "working", name, since: Number(since) || 0,
+          kind, id, transcript: typeof transcript === "string" ? transcript : null,
         }];
       } catch {
         return [];
@@ -326,7 +354,7 @@ export default class Agents extends View {
       .text_size(12.5)
       .when(on, (el) => el.bg(t.raised))
       .hover((s) => s.bg(t.hover))
-      .on_click(() => this.peek(k.subagent ? k.parent : k.address))
+      .on_click((_e, cx) => (k.subagent ? this.openSubagent(k, cx) : this.peek(k.address)))
       .children(s.lines.map(l => div().self_start().mt(-4).w(9).h(17).mr(4).flex_none()
         .when(Boolean(l), el => el.border_l(1.5).border_color(t.input))
         .when(l === "└" || l === "├", el => el.border_b(1.5).rounded_bl(6))))
@@ -368,11 +396,13 @@ export default class Agents extends View {
     };
     const labels = new Map(all.map((terminal) => [terminal.address, terminal.labels]));
     this.settleHolds(labels);
-    const heldOf = (a) => this.isHeld(a.address, labels);
+    // Pinned and held are one or the other, a pinned row's hold label, left by an
+    // older version, is ignored here and cleared by the next pin or hold click.
+    const labelHeld = (a) => this.isHeld(a.address, labels);
+    const heldOf = (a) => !a.pinned && labelHeld(a);
     let pinned = [], held = [], rest = [], zoneOf = null;
     if (byPriority) {
-      // Pinned on top and held at the bottom, a pinned one stays on top held or not,
-      // each part in the order its rows are dragged into.
+      // Pinned on top and held at the bottom, each part in the order its rows are dragged into.
       const sorted = [...list, ...this.offlinePins(all, list)].sort((x, y) => placeOf(x) - placeOf(y));
       pinned = sorted.filter((a) => a.pinned);
       held = sorted.filter((a) => !a.pinned && heldOf(a));
@@ -382,7 +412,6 @@ export default class Agents extends View {
       setAgentOrder(list.filter((a) => this.listed.has(a.address)).map((a) => a.address));
     } else {
       pinned = list.filter((a) => a.pinned).sort((x, y) => placeOf(x) - placeOf(y));
-      // A pinned agent stays in Pinned, held or not, it is already in view.
       held = list.filter((a) => !a.pinned && heldOf(a));
       rest = list.filter((a) => !a.pinned && !held.includes(a));
       setAgentOrder([...pinned, ...rest, ...held].map((a) => a.address));
@@ -495,6 +524,7 @@ export default class Agents extends View {
         .on_click((_e, cx) => {
           cx.stop_propagation();
           run("terminal.pin", { terminal: a.address, pinned: !isPinned });
+          if (labelHeld(a)) this.setHold(a.address, false, cx);
           // Pinned again later, it goes after the dragged ones, not back to its old place.
           if (!byPriority && isPinned && this.pinOrder.includes(a.address)) this.savePinOrder(this.pinOrder.filter((address) => address !== a.address));
           // The row moves away from under the pointer, and no hover-out comes.
@@ -516,6 +546,11 @@ export default class Agents extends View {
         .on_click((_e, cx) => {
           cx.stop_propagation();
           this.setHold(a.address, !isHeld, cx);
+          // Held, a pinned row leaves Pinned, as when it is dropped among held rows.
+          if (!isHeld && isPinned) {
+            run("terminal.pin", { terminal: a.address, pinned: false });
+            if (this.pinOrder.includes(a.address)) this.savePinOrder(this.pinOrder.filter((address) => address !== a.address));
+          }
           this.hovered = null;
           cx.notify();
         })
@@ -561,12 +596,13 @@ export default class Agents extends View {
           .on_mouse_up("left", (_e, cx) => {
             if (this.moving && this.moving.address !== a.address && this.overMove === a.address) {
               // Dropped among pinned or held rows, it becomes one, dropped in the middle, it stops
-              // being either. A pinned row dropped among held ones is unpinned and held.
+              // being either. A pinned row dropped among held ones is unpinned and held,
+              // a held row dropped among pinned ones is released and pinned.
               const dragged = zoneOf && list.find((x) => x.address === this.moving.address);
               const to = zoneOf?.(a);
               if (dragged && zoneOf(dragged) !== to) {
                 if (dragged.pinned !== (to === "pinned")) run("terminal.pin", { terminal: dragged.address, pinned: to === "pinned" });
-                if (to !== "pinned" && heldOf(dragged) !== (to === "held")) this.setHold(dragged.address, to === "held", cx);
+                if (labelHeld(dragged) !== (to === "held")) this.setHold(dragged.address, to === "held", cx);
               }
               this.reorder(this.moving.address, a.address, draggable);
             }

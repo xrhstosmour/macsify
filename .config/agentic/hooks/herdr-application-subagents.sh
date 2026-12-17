@@ -30,14 +30,18 @@ label() {
   hc label "$HC_TERMINAL_ID" "$@" >/dev/null 2>&1
 }
 
-# The row's type, description and start time. The description is free text from
-# the model, so control characters are dropped and it is cut to 80.
+# The row's type, description, start time and the session's transcript, where
+# `subagent-view.sh` of the `agents-compact` mod finds the subagent's own
+# transcript when the row is clicked. The description is free text from the model, so control
+# characters are dropped and it is cut to 80. A transcript that is not an
+# absolute `.jsonl` path is left out, the row then shows its parent.
 entry() {
   jq -c --argjson since "$(date +%s)" '{
     type: (.tool_input.subagent_type // "general-purpose"),
     description: ((.tool_input.description // "") | gsub("[[:cntrl:]]"; " ") | .[0:80]),
     since: $since
-  }' <<<"$payload" 2>/dev/null
+  } + (.transcript_path
+    | if type == "string" and test("^/[^[:cntrl:]]*\\.jsonl$") then {transcript: .} else {} end)' <<<"$payload" 2>/dev/null
 }
 
 # The terminal's label keys that match the pattern, one per line. Other labels,
