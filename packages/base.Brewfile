@@ -21,7 +21,6 @@ brew 'fdupes'
 brew 'ffmpeg'
 brew 'fish'
 brew 'fzf'
-brew 'getsentry/tools/sentry-cli', trusted: true
 brew 'gh'
 brew 'git-delta'
 brew 'graykode/tap/abtop', trusted: true
