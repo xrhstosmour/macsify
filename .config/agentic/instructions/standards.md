@@ -44,14 +44,17 @@ After implementing code, re-read it, question whether there is a better approach
 Before pushing, check the diff against this list:
 
 - New tests follow the `test-quality` skill.
-- Documents, comments, and the PR description claim only what this diff does, never behavior of another PR or system that is unmerged or unread.
+- Documents, comments, and the PR description claim only what this diff does or the code at `HEAD` shows, each condition, count, date, and scope checked against the code it names, never behavior of another PR or system that is unmerged or unread.
 - Queries eager-load what they read in a loop, no N+1.
+- A request path or a frequent job gains no query, cache read, or full-table load into memory it can do without.
 - A rewritten query returns the same rows, no filter or scope added or dropped.
 - A multi-step write sits in a transaction, a mid-way failure cannot leave half the change.
+- A destructive step re-reads the state it acts on first.
+- A change to what customers see, or to every request or cache key at once, names its way back in the PR description, a flag where the project gates that way, otherwise the revert.
 - An existing helper does not already do it, search before adding one.
 - Null, empty, and ambiguous-match inputs are handled, an arbitrary pick among several matches has a tiebreak.
-- The change reaches every case it should and none it should not, list the variants first, both directions, every flag state, every caller, every region or tenant, and check each.
-- New log lines carry IDs, never personal data, and an expected outcome is not logged as an error.
+- The change reaches every case it should and none it should not, list the variants first, both directions, every flag state, every caller, every sibling path that does the same job, such as web and native or a preview and the real run, every region or tenant, and check each.
+- New log lines and metrics carry IDs, never personal data or secrets, count an outcome only after it happens, and an expected outcome is not logged as an error.
 - A dependency outage on the new path is handled or surfaced, not swallowed.
 - A new enum value, stored field, or cache key is handled by every existing reader, and a cache key changes when its shape does.
 - A retried or repeated run leaves no keys, jobs, or records behind, and a job is enqueued only after its transaction commits.
