@@ -117,7 +117,7 @@ If any fail, stop and present the failure. Do not proceed without the user's app
 git merge-tree $(git merge-base HEAD origin/<base>) origin/<base> HEAD 2>/dev/null | grep -A5 'changed in both' || echo "No conflicts detected"
 ```
 
-Warn about potential conflicts, but this is informational, not a blocker.
+Warn about potential conflicts, but this is informational, not a blocker. When an open sibling PR touches the same lines, first try to keep the two apart, per Merge Workflow in `versioning.md`. When the overlap stays, state the merge order in this PR's description, the later PR rebases after the first merges, and edit the sibling PR's description only with the user's approval.
 
 ### 3. Branch Management
 
