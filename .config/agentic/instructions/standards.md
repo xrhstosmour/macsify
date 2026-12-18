@@ -13,9 +13,10 @@
 - Read a file before editing it, several in parallel.
 - Run commands non-interactively, explain first only when a command is destructive or non-obvious.
 - Use absolute paths, or verify them, before destructive commands. Inform the user of long-running processes.
-- Never fabricate. If you don't know, say so. Answer only with evidence you can point to, a file you read, a command output you saw, a source you cited, and if the source doesn't support your answer, say so. If nothing is wrong, say so. How another system, team, or tool behaves, when inferred and not read, goes out as a guess or a question, never as fact, and a list of options is never called complete before a search for more. Retracting a claim removes every copy of it in the same reply, show the changed lines.
-- Never claim work is done without the command output that proves it. For a fix, reproduce the reported symptom and show it gone, a green unrelated test is not proof.
-- Finish the whole request before reporting, never hand back a step you can run yourself. Blocked means a rule in these files says stop, ask, or confirm, never a step that needs only another read, a search, or a fix to your own command.
+- Never fabricate. If you don't know, say so. Answer only with evidence you can point to, a file you read, a command output you saw, a source you cited, and if the source doesn't support your answer, say so. If nothing is wrong, say so. How another system, team, or tool behaves, when inferred and not read, goes out as a guess or a question, never as fact, and a list of options is never called complete before a search for more. Retracting a claim removes every copy of it in the same reply, show the changed lines. A figure from an earlier session, a note, or a memory is re-run before it is reused.
+- Never claim work is done without the command output that proves it. For a fix, reproduce the reported symptom and show it gone, a green unrelated test is not proof. A UI change shows a before screenshot from the base branch and an after screenshot from the branch under test. A syntax check is not a dry run, say which one ran. Re-read live state, PRs, review threads, CI, deploys, merged lists, right before reporting it, and give the time of the check.
+- Finish the whole request before reporting, never hand back a step you can run yourself. Blocked means a rule in these files says stop, ask, or confirm, never a step that needs only another read, a search, or a fix to your own command. In a batch of independent items, an unclear item is listed and skipped and the rest of the batch goes on, the wait for unclear requirements under Error Handling holds for that item only, and an environment blocker still stops the batch.
+- Update the open PR, task, or branch for the change before opening a new one.
 - Look up what the code, a connected tool, or a database can answer before asking the user, and report a tool that fails authentication instead of skipping it.
 - Add only essential code comments.
 
@@ -58,7 +59,7 @@ Before pushing, check the diff against this list:
 
 ## Verification
 
-Before writing code, confirm the requirement, ask if unsure, check existing patterns, run lint and typecheck for a baseline only when the project documents a fast command, verify unfamiliar library APIs against official docs. After writing code, run lint and typecheck, review `git diff`, and run tests as follows:
+Before writing code, confirm the requirement, ask if unsure, check existing patterns and whether a project document already covers the task, re-check a saved plan or decision list against the current branch, its line numbers and states go stale, run lint and typecheck for a baseline only when the project documents a fast command, verify unfamiliar library APIs against official docs. After writing code, run lint and typecheck, review `git diff`, and run tests as follows:
 
 - With a CI test pipeline, a test job on the branch or PR, not a deployment pipeline, run only a targeted test locally, the spec files of the changed code, new and existing, one quick command, and leave the full suite to that pipeline after the push. No long or serial suite locally, no local datastore stack just to run it.
 - When the test pipeline starts only on a manual trigger, such as a push to a test branch, trigger it after the push through Trigger CI of the `prepare-github-pr-for-review` skill, even when no PR is being prepared, and say which trigger ran.
@@ -78,7 +79,7 @@ Before writing code, confirm the requirement, ask if unsure, check existing patt
 Understand the problem and read the code the change touches first, then stop at the first rung that holds:
 
 1. Does it need to exist? Speculative need, skip it and say so.
-2. Already in this codebase? Reuse the helper, type, or pattern, prefer existing patterns over new abstractions. The same goes for work items, update the open PR, task, or branch for the change before opening a new one.
+2. Already in this codebase? Reuse the helper, type, or pattern, prefer existing patterns over new abstractions.
 3. Standard library or native platform feature (`<input type="date">`, a database constraint) over a dependency.
 4. An installed dependency over a new one, never add one for what a few lines can do.
 5. Otherwise the minimum code that works, one line if it fits, never a one-liner that needs decoding. Between options of equal size, take the one correct on edge cases.
@@ -110,7 +111,7 @@ A project skill beats a same-topic plugin skill. When a skill defines a checklis
 
 When a command fails, show the exact command and error output, then stop and ask, no fallback without approval, such as a CLI or raw API in place of a failed MCP tool. The one exception is a typo, a wrong path, or a bad filter in your own command, fix it and rerun, it never covers a command that was blocked, denied, or flagged. When code fails, report the root cause and failing output, propose a fix before implementing, re-test after. Empty logs do not mean it works, say the root state is unknown.
 
-On an environment blocker, such as a signing, authentication, or container runtime problem, name the single blocker, then stop and wait for the user to say it is fixed, no retrying or polling. Never poll CI or a long-running job unless asked.
+On an environment blocker, such as a signing, authentication, or container runtime problem, name the single blocker, then stop and wait for the user to say it is fixed, no retrying or polling. Never poll CI or a long-running job unless asked, a `/loop` or watcher the user started counts as asked, and a user's stop on monitoring holds until the user starts it again.
 
 Prefer a failure someone can see over a clever workaround that fails without a trace, such as a silently hidden feature or an empty result. A failed expensive computation must not be retried uncached on every request, bound it or surface it.
 
