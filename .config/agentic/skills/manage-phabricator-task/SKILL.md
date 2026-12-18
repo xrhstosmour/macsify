@@ -112,6 +112,8 @@ A board report or a teammate may list tasks missing something, like no umbrella,
 
 ## Task creation workflow
 
+Each PR gets its own task, several PRs never share one, so a batch of PRs means one task per PR. More work on an open PR updates that PR's task, per the update rule in `standards.md` Core, only a new PR gets a new task.
+
 ### 1. Gather required fields
 
 - Tag, required. If the user named it, resolve and confirm it. If "Tag model" applies, gather domain (required, one), umbrella (y/n), and later (y/n) together in one prompt from the live candidate list. Otherwise ask "Which tag?", offering tags from the user's own tasks of the last week plus "or something else". Resolve a name to a PHID with `pha_project_search` (`name_like=<text>`), showing candidates when there is no exact match.

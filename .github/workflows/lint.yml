@@ -51,6 +51,9 @@ jobs:
       - name: Validate skill frontmatter
         run: .github/scripts/check-skill-frontmatter.sh
 
+      - name: Check agentic prose style
+        run: .github/scripts/check-agentic-style.sh
+
       # `tests/dock.sh` needs macOS, it reports a skip on this runner.
       # Runs every test before failing, so one broken test does not hide the rest.
       - name: Run tests

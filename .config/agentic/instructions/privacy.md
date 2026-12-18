@@ -9,4 +9,4 @@
 ## Public configuration
 
 - A configuration repository shared across machines, such as the dotfiles repository, is public and installed on personal and work laptops, so a skill, rule, script, test, commit, or PR in it stays generic. No employer, internal host, repository, project, product, or team name, no work URL, and no business rule. Work context becomes a generic example, `example.com`, `<project>`, a web app.
-- Before a commit, push, or PR in such a repository, read the staged diff, the file names, the commit message, and the PR title and body for those names, and replace each one with a generic example before going on. Never write the names into a list, test, or check in the repository, that would expose them too.
+- While drafting, and again before a commit, push, or PR in such a repository, read the staged diff, the file names, the commit message, and the PR title and body for those names, and replace each one with a generic example before going on. Never write the names into a list, test, or check in the repository, that would expose them too.

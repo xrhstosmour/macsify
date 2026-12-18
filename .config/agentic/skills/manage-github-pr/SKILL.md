@@ -117,7 +117,7 @@ If any fail, stop and present the failure. Do not proceed without the user's app
 git merge-tree $(git merge-base HEAD origin/<base>) origin/<base> HEAD 2>/dev/null | grep -A5 'changed in both' || echo "No conflicts detected"
 ```
 
-Warn about potential conflicts, but this is informational, not a blocker.
+Warn about potential conflicts, but this is informational, not a blocker. When an open sibling PR touches the same lines, first try to keep the two apart, per Merge Workflow in `versioning.md`. When the overlap stays, state the merge order in this PR's description, the later PR rebases after the first merges, and edit the sibling PR's description only with the user's approval.
 
 ### 3. Branch Management
 
@@ -199,6 +199,7 @@ Derive each section:
 - What: From commit messages and diffs. Each logical change gets one plain-sentence item starting with the action verb, no `**Topic**:` label prefix. Fold migrations into the feature item they support, never list separately.
   - If there is only one logical change, write it as a single plain sentence directly under `**What**:`, no numbered list, no leading `1.`.
   - Use a numbered list only when there are two or more items.
+  - A change the Self-Critique list in `standards.md` says needs a way back puts it last, as the last numbered item, or as a second sentence after a single change, such as `Roll back by turning off <flag>, or by reverting this PR.`
 - Why: If the user provides a task, issue or tracker link:
   - CORRECT: `Resolves [1234](https://link.example.com/1234).`
   - CORRECT: `Resolves [T247574](https://phabricator.example.com/T247574).`

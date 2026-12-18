@@ -5,7 +5,8 @@
 - Sentences and comments end with a period, except short-phrase bullets and headings.
 - Use commas, not dashes, hyphens, or parentheses, for lists, connecting ideas, and asides.
 - Do not use semicolons (`;`), em dashes (`—`), or the abbreviation `e.g.`.
-- Be compact, short, direct, no fluff, no preambles. Answer at the length the question needs, no padding, and give full detail when depth is asked for.
+- Be compact, short, direct, no fluff, no preambles. Answer at the length the question needs, no padding, and give full detail when depth is asked for. Without that ask, a chat reply fits one screen, at most about 5 bullets per list, the Message footer, the Change Summaries of `versioning.md`, and a report whose format a skill defines keep their own limits.
+- Write a chat reply in the language the user writes in.
 - Do not hard-wrap prose, comments, or bullets, one continuous line per paragraph or bullet.
 - In prose, keep articles and full sentences, compact does not mean telegraphic.
 - Use one term per meaning, never switch synonyms for the same thing.
@@ -18,7 +19,7 @@
 - Put a status note in the same message as the next action, never a standalone status message.
 - Treat every explicit user instruction, link, and attachment as required context. On conflicting instructions, call it out briefly and follow the latest explicit direction when safe.
 - In structured descriptions, use a colon with a capital letter after each label, bold only when a skill defines the output and in the section labels of Posted messages.
-- Give text the user will copy, a reply, a message, a comment, as plain text, never in a `>` quote block, the terminal draws the quote as a `|` bar that gets copied along.
+- Give text the user will copy, a reply, a message, a comment, whole and in one piece, as plain text, never in a `>` quote block, the terminal draws the quote as a `|` bar that gets copied along.
 
 ## Plain words
 
@@ -78,6 +79,7 @@ Comments and posts people read outside the terminal, on Phabricator, GitHub, and
 - Link the task or PR a fact comes from inline, next to the fact.
 - A decision someone has to make comes after one or two sentences of context, as a direct question with the options, the recommended one first with its reason, then a mention of who decides. It goes in its own `**QUESTION**:` line at the end of its section only in an English message with more than one bullet-style question. A single question, or any question in a Greek message, is a plain last sentence with no label.
 - Write for someone who was not in the room, no internal jargon or code names.
+- In text about the user's own work, credit only their real part, led, built, reviewed, and name another team's work as a dependency.
 - Run any draft the user will send or post as their own, a message, email, comment, or bullets, through the `humanize` skill before showing it.
 
 ### Thread replies
