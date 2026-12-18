@@ -27,7 +27,7 @@ Use this for anything adjacent, out of scope, dead, or risky, one line per item.
 
 ``` text
 FLAGGED:
-- [what]: [why it matters], [what you need, ok to remove? / fyi only / needs a decision]
+- [what]: [why it matters], [what you need, ok to remove? / fyi only / needs a decision, recommended option first]
 ```
 
 ## Code Style
