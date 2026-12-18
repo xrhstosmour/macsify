@@ -13,13 +13,13 @@ the thresholds, crawler tokens, schema type status, and platform claims below as
 unverified: confirm anything load-bearing against the live source before reporting
 it as current.
 
-Not for keyword research, paid ad campaigns, or backlink acquisition — this
+Not for keyword research, paid ad campaigns, or backlink acquisition, this
 skill covers on-site and technical factors only (see "Backlinks" for why
 off-site link data is out of scope).
 
 ## Fetching & tooling
 
-No dedicated runtime is installed for this skill — use what's already
+No dedicated runtime is installed for this skill, use what's already
 available:
 
 - WebFetch for a first read of a page: rendered-to-markdown content,
@@ -43,7 +43,7 @@ available:
 
   (Replace `$SKILL_DIR` with this skill's actual directory path.)
 
-- Core Web Vitals: call the public PageSpeed Insights API directly —
+- Core Web Vitals: call the public PageSpeed Insights API directly, it
   works without a key at low volume, or with a key via the `GOOGLE_API_KEY`
   env var if the user has one:
 
@@ -52,7 +52,7 @@ available:
   ```
 
   If this fails or is rate-limited, say so plainly rather than guessing at
-  scores — see the error-handling table.
+  scores, see the error-handling table.
 
 No headless browser is available. For JavaScript-heavy/SPA pages, fetched
 HTML may not reflect what a user actually sees. Heuristic: if `<body>` is
@@ -62,7 +62,7 @@ are unreliable until the user provides rendered HTML or a screenshot.
 
 ## Technical SEO
 
-Check in this order — an upstream defect here invalidates content/schema work
+Check in this order, an upstream defect here invalidates content/schema work
 downstream:
 
 1. Crawlability: `robots.txt` exists and isn't blocking important paths;
@@ -74,15 +74,15 @@ downstream:
 3. Security: HTTPS enforced with a valid cert, no mixed content; security
    headers present (`Content-Security-Policy`, `Strict-Transport-Security`,
    `X-Content-Type-Options`, `Referrer-Policy`). Treat these as good hygiene,
-   not high-impact ranking signals — HTTPS itself affects well under 1% of
+   not high-impact ranking signals, HTTPS itself affects well under 1% of
    queries as a direct signal.
 4. URL structure: descriptive, hyphenated, no unnecessary query params;
    redirect chains no more than one hop; flag URLs over ~100 characters.
 5. Mobile / page experience: viewport meta tag, responsive layout, touch
-   targets ≥48px, no horizontal scroll. Mobile-first indexing is the default
-   — check that mobile content, meta tags, and structured data match desktop
+   targets ≥48px, no horizontal scroll. Mobile-first indexing is the default,
+   check that mobile content, meta tags, and structured data match desktop
    (parity gaps are the real risk, not simple exclusion from the index).
-6. Core Web Vitals — current thresholds:
+6. Core Web Vitals, current thresholds:
 
    | Metric | Good | Needs Improvement | Poor |
    |---|---|---|---|
@@ -90,20 +90,20 @@ downstream:
    | INP (Interaction to Next Paint) | ≤200ms | 200–500ms | >500ms |
    | CLS (Cumulative Layout Shift) | ≤0.1 | 0.1–0.25 | >0.25 |
 
-   INP replaced FID in 2024 — never reference FID. Evaluation uses the 75th
+   INP replaced FID in 2024, never reference FID. Evaluation uses the 75th
    percentile of real-user (CrUX field) data; lab tools like Lighthouse are
    useful for debugging *why*, not for the score Google actually uses.
 7. Structured data: see the Schema section below.
 8. JavaScript rendering: check whether critical content, canonical tags,
    `noindex`, and structured data are present in the *raw* server-rendered
    HTML, not only injected by JS. Google may use either version if they
-   conflict, and does not render JS at all on non-200 responses — so
+   conflict, and does not render JS at all on non-200 responses, so
    time-sensitive markup (Product/Offer especially) belongs in the initial
    HTML.
 9. IndexNow: note whether the site pings IndexNow (Bing/Yandex support
-   it; Google doesn't) — a cheap win for faster non-Google indexing.
+   it, Google doesn't), a cheap win for faster non-Google indexing.
 
-AI crawlers vs. search crawlers in `robots.txt` — these are separate
+AI crawlers vs. search crawlers in `robots.txt` are separate
 concerns and get conflated constantly:
 
 | Token | Owner | Purpose | Obeys robots.txt |
@@ -119,7 +119,7 @@ concerns and get conflated constantly:
 Blocking `Google-Extended` stops Gemini training use but has no effect on
 Search indexing or AI Overviews (those run on `Googlebot`). User-triggered
 fetchers (`ChatGPT-User`, and similarly Google's agentic-browsing fetchers)
-ignore `robots.txt` by design — they can only be gated server-side.
+ignore `robots.txt` by design, they can only be gated server-side.
 
 ## Content quality & E-E-A-T
 
@@ -128,8 +128,8 @@ helpful-content guidance:
 
 | Question | Look for |
 |---|---|
-| Who created it? | Visible byline, author bio, credentials — non-negotiable for YMYL (health, finance, legal, civic) topics. |
-| How was it made? | Original research, first-hand evidence, disclosed process — especially where AI assistance is plausible. |
+| Who created it? | Visible byline, author bio, credentials, non-negotiable for YMYL (health, finance, legal, civic) topics. |
+| How was it made? | Original research, first-hand evidence, disclosed process, especially where AI assistance is plausible. |
 | Why does it exist? | To help the reader, not to farm search clicks or hit a word-count target. |
 
 If all three come back weak, flag the page as at risk under Google's
@@ -137,7 +137,7 @@ helpfulness/core-ranking signals regardless of any other score.
 
 E-E-A-T (Experience, Expertise, Authoritativeness, Trustworthiness).
 Google states only that Trust is "the most important member of the family"
-and publishes no numeric weights — use this internal scoring split rather
+and publishes no numeric weights, so use this internal scoring split rather
 than an even 25/25/25/25, since an even split contradicts that stated
 hierarchy:
 
@@ -148,12 +148,12 @@ hierarchy:
 | Authoritativeness | 25 | External citations, industry recognition, consistent publication history. |
 | Trustworthiness | 30 | Contact info, HTTPS, privacy policy, transparent authorship, no deceptive patterns. |
 
-AI-generated content is not penalized for being AI-generated — it's
+AI-generated content is not penalized for being AI-generated, it's
 penalized for being generic, unsourced, or repetitive across pages. Judge on
 those markers, not on authorship method.
 
 Quality gates (treat word counts as topical-coverage floors, not ranking
-targets — Google has confirmed word count itself isn't a ranking factor):
+targets, Google has confirmed word count itself isn't a ranking factor):
 
 | Element | Guidance |
 |---|---|
@@ -179,9 +179,9 @@ targets — Google has confirmed word count itself isn't a ranking factor):
 
    | Status | Types |
    |---|---|
-   | Active — recommend freely | Organization, LocalBusiness, Product, Offer, Service, Article/BlogPosting/NewsArticle, Review, AggregateRating, BreadcrumbList, WebSite, WebPage, Person, VideoObject, ImageObject, Event, JobPosting, Course, QAPage |
-   | No Google rich result, not harmful | FAQPage — Google restricted FAQ rich results to a small set of authoritative sites in August 2023; keep existing markup as info-level, don't add new FAQPage expecting a SERP benefit. For genuine user Q&A, use QAPage instead. |
-   | Deprecated — never recommend | HowTo, SpecialAnnouncement, ClaimReview, VehicleListing |
+   | Active, recommend freely | Organization, LocalBusiness, Product, Offer, Service, Article/BlogPosting/NewsArticle, Review, AggregateRating, BreadcrumbList, WebSite, WebPage, Person, VideoObject, ImageObject, Event, JobPosting, Course, QAPage |
+   | No Google rich result, not harmful | FAQPage. Google restricted FAQ rich results to a small set of authoritative sites in August 2023. Keep existing markup as info-level, don't add new FAQPage expecting a SERP benefit. For genuine user Q&A, use QAPage instead. |
+   | Deprecated, never recommend | HowTo, SpecialAnnouncement, ClaimReview, VehicleListing |
 
 4. Generate JSON-LD only with truthful data; mark anything the user must fill
    in with an obvious placeholder like `"[Company Name]"`.
@@ -220,14 +220,14 @@ Minimal templates to adapt:
    validate structure rather than eyeballing raw XML.
 3. Rules the script and your review should both apply:
    - Hard cap: 50,000 URLs or 50MB uncompressed per file, whichever hits
-     first — split with a sitemap index above that.
+     first, split with a sitemap index above that.
    - News sitemaps: 1,000 entries max, articles from the last 2 days only.
-   - `<lastmod>` must be valid ISO-8601 and reflect a real content change —
+   - `<lastmod>` must be valid ISO-8601 and reflect a real content change,
      Google ignores it if values look uniform or newer than the actual
      content.
-   - `<priority>` and `<changefreq>` are both ignored by Google — flag as
+   - `<priority>` and `<changefreq>` are both ignored by Google, flag as
      informational only, not worth fixing urgently.
-   - Every URL should be canonical, indexable, HTTPS, and return 200 — no
+   - Every URL should be canonical, indexable, HTTPS, and return 200, no
      redirected or noindexed URLs belong in the sitemap.
 
 ## Images
@@ -238,32 +238,32 @@ Minimal templates to adapt:
 | File size | Thumbnails <50KB, content images <100KB, hero/banner <200KB (targets; flag at 2-3x these as critical) |
 | Format | WebP/AVIF preferred, JPEG fallback via `<picture>`, SVG for icons/logos |
 | Responsive | `srcset`/`sizes` present for images shown at varying widths |
-| Lazy loading | `loading="lazy"` on below-fold images only — never on the LCP/hero image, it delays paint |
+| Lazy loading | `loading="lazy"` on below-fold images only, never on the LCP/hero image, it delays paint |
 
 ## GEO / AI-search optimization (AI Overviews, AI Mode, ChatGPT, Perplexity)
 
 Google's own position: optimizing for generative AI search is still SEO,
-not a separate discipline — AEO/GEO are rebranded labels for the same
+not a separate discipline, AEO/GEO are rebranded labels for the same
 fundamentals (quotability, structure, freshness, entity clarity) applied to
 AI-search surfaces. Frame findings that way rather than as a new toolkit.
 
 - Citability: aim for self-contained 100–170 word answer blocks that
   state a fact or definition up front ("X is...") rather than burying the
-  answer at the end of a paragraph. Front-load the most citable content —
+  answer at the end of a paragraph. Front-load the most citable content,
   a large share of AI citations come from early in the page.
 - Structure: clean H1→H2→H3 hierarchy, question-phrased headings, short
   paragraphs, tables for comparative data. Structure is a bigger lever here
   than for classic SEO because extraction (not just ranking) depends on it.
 - Authority/brand: byline with credentials, visible publish/update
   dates, citations to primary sources. Recency matters more here than in
-  classic search — content untouched for 6+ months loses citation
+  classic search, content untouched for 6+ months loses citation
   eligibility faster than it loses rankings.
 - AI crawler access: see the robots.txt table in Technical SEO. Decide
   deliberately whether to allow training crawlers (`GPTBot`, `Google-
-  Extended`) vs. search/citation crawlers (`ChatGPT-User`, `PerplexityBot`)
-  — blocking one doesn't block the other.
+  Extended`) vs. search/citation crawlers (`ChatGPT-User`, `PerplexityBot`),
+  blocking one doesn't block the other.
 - `llms.txt`: be honest about this. Google has stated explicitly that
-  Google Search, including its AI features, ignores `llms.txt` entirely — it
+  Google Search, including its AI features, ignores `llms.txt` entirely, it
   neither helps nor hurts Google visibility. It's harmless to add for other
   AI crawlers that do read it, but never sell it as a Google ranking or
   citation lever.
@@ -275,18 +275,18 @@ AI-search surfaces. Frame findings that way rather than as a new toolkit.
 
 For local/location-based businesses, without any Maps/GBP API access:
 
-- Google Business Profile signals dominate local-pack ranking — primary
+- Google Business Profile signals dominate local-pack ranking: primary
   category accuracy, keyword-appropriate business title, verified status,
   and NAP (Name/Address/Phone) consistency across the web are the highest-
   leverage items an audit can flag from the outside.
-- Reviews: recency and velocity matter more than raw volume — a listing
+- Reviews: recency and velocity matter more than raw volume, a listing
   with no new reviews in three weeks tends to lose local-pack visibility
   even with a strong historical review count.
 - On-page: dedicated, unique location pages (not city-name-swapped
-  templates) with genuine local information — see the doorway-page risk
+  templates) with genuine local information, see the doorway-page risk
   note under Content quality.
 
-This is deliberately shallow — real local SEO work (GBP audits, citation
+This is deliberately shallow, real local SEO work (GBP audits, citation
 building, review management) needs GBP dashboard or paid-API access this
 skill doesn't have.
 
@@ -294,28 +294,28 @@ skill doesn't have.
 
 Be upfront about this limitation rather than faking an analysis: there is no
 reliable, free, no-signup source of backlink data. Public options either
-need a paid API key (Ahrefs, SEMrush, DataForSEO — all out of scope here) or
+need a paid API key (Ahrefs, SEMrush, DataForSEO, all out of scope here) or
 a free-tier signup (Moz, Bing Webmaster Tools) that this skill doesn't
 integrate with. If the user has exported backlink data from a tool they
-already use (Search Console, Ahrefs, Moz), analyze that directly instead —
+already use (Search Console, Ahrefs, Moz), analyze that directly instead, and
 don't attempt to reconstruct a backlink profile from scratch.
 
 ## Audit synthesis
 
-For a full audit (multiple sections above), don't just concatenate findings —
+For a full audit (multiple sections above), don't just concatenate findings,
 walk through four phases before writing the action plan:
 
 1. Observe: collect findings per section above without prioritizing yet.
-2. Analyze: find the highest-leverage constraint — often one technical
+2. Analyze: find the highest-leverage constraint, often one technical
    defect (non-indexable, broken canonical, missing HTTPS) that gates
    everything downstream. That goes first regardless of how "interesting"
    other findings are. Connect findings across sections that reinforce each
    other (e.g. a missing Product schema plus thin product-page content are
    one recommendation, not two).
 3. Validate: pressure-test each recommendation against user experience,
-   the site's existing voice, and whether the team can realistically ship it
-   — a recommendation with no realistic execution path isn't done yet.
-4. Act: produce the artifact (report, generated schema, action plan) —
+   the site's existing voice, and whether the team can realistically ship it,
+   a recommendation with no realistic execution path isn't done yet.
+4. Act: produce the artifact (report, generated schema, action plan),
    don't stop at analysis. Note what a follow-up check should look for.
 
 ## Output format
@@ -343,7 +343,7 @@ measured when it isn't.
 ```
 
 For a narrow question (just schema, just sitemap, etc.), skip the table and answer
-directly — don't force an overall verdict onto a single-category ask.
+directly, don't force an overall verdict onto a single-category ask.
 
 ## Error handling
 
