@@ -43,7 +43,7 @@ Remove redundant `alembic` and `initial_data` from `prestart.sh`
 - Never force-push to `main` or `master`.
 - Never commit `.env`, secrets, or credentials, warn immediately if staged.
 - Before the first commit in a clone of a public repository, check the effective `git config user.email`, a global work address leaks into its history, and check the author and committer emails before a push.
-- Never commit, push, or open a PR unless explicitly asked.
+- Commits, pushes, and PRs wait for the ask in the approval gates of `standards.md` Core.
 - With `AGENTIC_UNSIGNED_COMMITS` set, by the `ccy` abbreviation, commits are unsigned so 1Password never stops the work. Only when `git config --global --get commit.gpgsign` is `true`, never push them unsigned: at the end goal, before the first push, ask the user once, then re-sign the branch with `git rebase --force-rebase --gpg-sign <base>`, check with `git log --format='%h %G?' <base>..HEAD` that every commit shows `G`, and push.
 
 ### Fixups
@@ -61,7 +61,7 @@ Wrong: `git commit --fixup <fixup_sha>`. Right: `git commit --fixup <original_sh
 
 ## Merge Workflow
 
-- Only merge a pull request when explicitly asked.
+- A merge waits for the user's ask each time, per the approval gates in `standards.md` Core.
 - A conditional go-ahead, merge if CI is green, means check the condition, show the result, then merge, an unclear one means ask.
 - Never push directly to `main`/`master`, use a pull request. Force-push is fine on feature branches with `--force-with-lease`.
 - Keep pull requests single-topic, non-stacked, independently mergeable against `main`.
