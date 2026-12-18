@@ -4,7 +4,7 @@ input=$(cat)
 [ "$(echo "$input" | jq -r '.tool_name // empty')" = "WebFetch" ] || exit 0
 url=$(echo "$input" | jq -r '.tool_input.url // empty')
 # Match against the host only, not the full URL, so a path/query segment that
-# happens to contain one of these words (e.g. blog.example.com/learn-grafana)
+# happens to contain one of these words, such as blog.example.com/learn-grafana,
 # isn't mistaken for the real host. Userinfo (`user@`) and a trailing root dot
 # are stripped too, `https://u@github.com./` still names `github.com`. A `\` is
 # read as `/` and the host is percent-decoded, as a browser's URL parser does,

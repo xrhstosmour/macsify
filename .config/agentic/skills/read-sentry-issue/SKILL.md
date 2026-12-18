@@ -47,10 +47,10 @@ Directly available:
 | Search/list issues, by query or status | `search_issues` |
 | Cross-issue event search/stats, natural language or Sentry query syntax | `search_events` |
 | Fetch an issue/event/trace/replay by URL or ID, auto-detects the type | `get_sentry_resource` |
-| Find any other operation, e.g. `"issue activity"`, `"stacktrace"`, `"breadcrumbs"` | `search_sentry_tools` |
+| Find any other operation, such as `"issue activity"`, `"stacktrace"`, `"breadcrumbs"` | `search_sentry_tools` |
 | Execute a tool found via `search_sentry_tools` | `execute_sentry_tool` |
 
-`get_sentry_resource` given a plain issue/event/trace/replay URL is usually the fastest path, it returned full issue details, the exception, and stacktrace in one call when tested against a real issue link. For anything not covered above, e.g. issue activity/history, breadcrumbs, tag value breakdown, user reports, docs search, call `search_sentry_tools` first to find the right tool and its schema, then `execute_sentry_tool` to run it. Don't assume a tool name and call it directly if it isn't in the list above, it likely isn't a top-level tool.
+`get_sentry_resource` given a plain issue/event/trace/replay URL is usually the fastest path, it returned full issue details, the exception, and stacktrace in one call when tested against a real issue link. For anything not covered above, such as issue activity/history, breadcrumbs, tag value breakdown, user reports, docs search, call `search_sentry_tools` first to find the right tool and its schema, then `execute_sentry_tool` to run it. Don't assume a tool name and call it directly if it isn't in the list above, it likely isn't a top-level tool.
 
 `search_events` is AI-powered and needs an LLM provider configured server-side, it may be unavailable depending on how the MCP server was deployed.
 
