@@ -91,6 +91,6 @@ For any module you suspect is shallow, imagine deleting it. If complexity vanish
 
 1. Walk the codebase and note friction: Where does understanding one concept require bouncing between many small modules? Where are modules shallow? Where has code been extracted just for testability but the real bugs hide in how it is called?
 2. For each friction point, present: Files involved, the problem, a proposed deepening, and the benefits (locality, leverage, testability).
-3. Rank candidates by impact (Strong, Worth exploring, Speculative).
+3. Drop every candidate outside a scope the user set, and name the drops, then rank the rest by impact (Strong, Worth exploring, Speculative).
 4. Let the user pick which to explore, then drill into the design tree with them.
 
