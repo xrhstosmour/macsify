@@ -170,7 +170,7 @@ Password manager, second factors, backups and the other account checks belong to
 
 ## 8. Report
 
-Plain words, no emoji, no bold, no decorative dividers. Severity as serious, minor, or nitpick. Include:
+Severity words per `communication.md`, with no bold. Include:
 
 - Good: what already holds.
 - Serious, minor, nitpick: finding, evidence, smallest fix, who applies it (agent after approval, or user on the router).

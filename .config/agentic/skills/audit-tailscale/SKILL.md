@@ -141,7 +141,7 @@ Tailscale reaches devices without any router port forward. A UPnP or NAT-PMP map
 
 ## Report
 
-Plain words, no emoji, no bold, no decorative dividers. Severity as serious, minor, or nitpick.
+Severity words per `communication.md`, with no bold.
 
 - Good: what already holds.
 - Serious, minor, nitpick: finding, evidence, smallest fix, who applies it (agent through the approved diff, or the user in the console).
