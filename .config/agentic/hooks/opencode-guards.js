@@ -30,8 +30,8 @@ import { join } from "node:path";
 
 // Service URLs that must go through a dedicated CLI, never WebFetch. Patterns
 // match against the hostname only (see below), anchored to a label boundary,
-// so a path/query segment that happens to contain one of these words (e.g.
-// blog.example.com/learn-grafana) isn't mistaken for the real host.
+// so a path/query segment that happens to contain one of these words, such as
+// blog.example.com/learn-grafana, isn't mistaken for the real host.
 const blockedHosts = [
   { pattern: /(^|\.)github\.com$/i, use: "the `gh` CLI, see the `read-github-pr`/`read-github-issue`/`read-github-files` skills" },
   { pattern: /(^|\.)phabricator\./i, use: "the Phabricator MCP tools per the `read-phabricator-task` skill" },

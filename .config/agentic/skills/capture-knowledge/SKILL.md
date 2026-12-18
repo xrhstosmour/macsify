@@ -79,7 +79,7 @@ If something can't be safely generalized or redacted, leave it out entirely rath
 
 Create or extend files per the conventions learned in step 3. Keep each note atomic and matched to the granularity of its neighbors in that repository.
 
-If the target repository has an append-only log/changelog convention (e.g. `LOG.md`), add one entry following its existing format. Skip this if no such file exists, don't invent one.
+If the target repository has an append-only log/changelog convention, such as `LOG.md`, add one entry following its existing format. Skip this if no such file exists, don't invent one.
 
 ## 8. Branch, commit, PR
 

@@ -188,8 +188,8 @@ copilot:tester:model:<cheaper-vendor-model-id>
 |------|--------|----------------|
 | OpenCode | `model`, `variant`, use `-` if none | `opencode:<agent>:model:...` + `opencode:<agent>:variant:...` |
 | Claude Code | `model`, use aliases `sonnet`, `opus`, `haiku`, not full IDs, `effort`, omit the line entirely if not supported, such as Haiku | `claude:<agent>:model:...` + optional `claude:<agent>:effort:...` |
-| Codex | `model`, full model ID, e.g. `gpt-5.6`, `effort` via `model_reasoning_effort`, omit the line to use the model's default | `codex:<agent>:model:...` + optional `codex:<agent>:effort:...` |
-| Copilot CLI | `model`, full model ID, e.g. `claude-sonnet-4.5`, only, no effort field exists | `copilot:<agent>:model:...` |
+| Codex | `model`, full model ID, such as `gpt-5.6`, `effort` via `model_reasoning_effort`, omit the line to use the model's default | `codex:<agent>:model:...` + optional `codex:<agent>:effort:...` |
+| Copilot CLI | `model`, full model ID, such as `claude-sonnet-4.5`, only, no effort field exists | `copilot:<agent>:model:...` |
 
 ### Apply steps
 

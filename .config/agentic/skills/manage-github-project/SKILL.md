@@ -135,7 +135,7 @@ Project: <owner>/<number> "<title>"
 1. <Issue title>
    Body:
      <summary of the step>
-     Dependency notes: <e.g. "Blocks #<next-issue-placeholder>" / "Hard dependency on <thing>">
+     Dependency notes: <such as "Blocks #<next-issue-placeholder>" / "Hard dependency on <thing>">
    Assignee: @me
    Status: Todo
 

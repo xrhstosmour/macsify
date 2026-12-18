@@ -310,8 +310,8 @@ walk through four phases before writing the action plan:
    defect (non-indexable, broken canonical, missing HTTPS) that gates
    everything downstream. That goes first regardless of how "interesting"
    other findings are. Connect findings across sections that reinforce each
-   other (e.g. a missing Product schema plus thin product-page content are
-   one recommendation, not two).
+   other, for example a missing Product schema plus thin product-page
+   content are one recommendation, not two.
 3. Validate: pressure-test each recommendation against user experience,
    the site's existing voice, and whether the team can realistically ship it,
    a recommendation with no realistic execution path isn't done yet.
