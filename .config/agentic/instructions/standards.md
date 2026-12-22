@@ -68,6 +68,7 @@ Before writing code, confirm the requirement, ask if unsure, check existing patt
 - With a CI test pipeline, a test job on the branch or PR, not a deployment pipeline, run only a targeted test locally, the spec files of the changed code, new and existing, one quick command, and leave the full suite to that pipeline after the push. No long or serial suite locally, no local datastore stack just to run it.
 - When the test pipeline starts only on a manual trigger, such as a push to a test branch, trigger it after the push through Trigger CI of the `prepare-github-pr-for-review` skill, even when no PR is being prepared, and say which trigger ran.
 - Without a CI test pipeline, run the relevant tests locally before moving on.
+- Run each targeted test once per code change, never re-run a passing test or benchmark on unchanged code, and read a green CI run again only right before reporting it, per Core. A hard-to-reproduce bug or a risky change such as a migration gets as many checks as it needs.
 
 ## Implementation
 
@@ -134,7 +135,7 @@ PLAN:
 Cost is context size times turns. Autocompaction acts near the window limit and Claude Code also compacts after an idle gap, so cost keeps growing every turn until one of them fires.
 
 - Never run `/handoff` or `/compact` yourself, compaction is left to the host.
-- Split sessions at natural boundaries, after a PR merge, a phase change, or a second compaction, and tell the user when one is reached. Start fresh for unrelated work.
+- Split sessions at natural boundaries, after a PR merge, a phase change, or a second compaction, which the status line counts, and tell the user when one is reached. Start fresh for unrelated work.
 - Switch `/model` at the start of a session, not mid-way, a switch rebuilds the whole prompt cache.
 - Use the explore subagent only for discovery that needs more than about 5 searches or reads, otherwise search and Read directly.
 - Delegate only what gains from isolation: a fresh subagent for verbose read-heavy work that returns a summary, a resumed agent or a fork, where the tool and the agent's prompt allow it, for work that needs the current context, see `leader.md`, its own session and worktree for independent long-lived work, none for a quick targeted change.

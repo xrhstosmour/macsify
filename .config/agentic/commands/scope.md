@@ -32,6 +32,7 @@ While the plan runs, each step's pull request closes its issue with a `Resolves`
 
 - User explicitly approves the plan (for example "yes", "go ahead", "proceed", "sounds good", "looks good", "ship it").
 - Scope is bounded and clear.
+- A done-when check is agreed, a failing test, a number to beat, or an output to match, and a long run has a rough time budget. Ask for whichever is missing.
 - Implementation approach is agreed upon.
 - Risks and constraints are documented (if any).
 
