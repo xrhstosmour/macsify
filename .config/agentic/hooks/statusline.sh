@@ -58,17 +58,28 @@ fi
 # Transcripts reach gigabytes and this runs every refresh, so the title, the
 # slug and the size already scanned are cached per session, and each run
 # reads only the bytes added since. The 4096 byte overlap catches a title line
-# that was still being written on the last run.
+# that was still being written on the last run. The compaction count reads
+# only the new bytes, the overlap would count a boundary twice, and it backs
+# the split-session rule in `standards.md` Context Management.
 session=""
+compactions=0
 if [ -f "$transcript" ]; then
   cache="${TMPDIR:-/tmp}/agentic-statusline-$(basename "$transcript" .jsonl)"
   size=$(wc -c <"$transcript" | tr -d ' ')
   scanned=0 title="" slug=""
-  [ ! -f "$cache" ] || IFS=$'\x1f' read -r scanned title slug <"$cache" || true
+  [ ! -f "$cache" ] || IFS=$'\x1f' read -r scanned title slug compactions <"$cache" || true
   case "$scanned" in "" | *[!0-9]*) scanned=0 ;; esac
+  # A cache without a count predates it, start over so the count is whole. A
+  # leading zero would make the arithmetic below read the count as octal.
+  case "$compactions" in "" | *[!0-9]* | 0?*) scanned=0 compactions=0 ;; esac
   # A transcript smaller than what was scanned was rewritten, start over.
-  [ "$scanned" -le "$size" ] || scanned=0 title="" slug=""
+  [ "$scanned" -le "$size" ] || scanned=0 title="" slug="" compactions=0
+  # A last line still being written waits for the next run, a compaction cut
+  # in half would otherwise fall before the next scan's start and be missed.
+  [ -z "$(tail -c 1 "$transcript")" ] || size=$scanned
   if [ "$scanned" -lt "$size" ]; then
+    added=$(tail -c +$((scanned + 1)) "$transcript" | grep -c -F '"subtype":"compact_boundary"' || true)
+    compactions=$((compactions + ${added:-0}))
     start=$((scanned > 4096 ? scanned - 4095 : 1))
     # Control characters are dropped, a title must not move the cursor or
     # retitle the terminal.
@@ -76,7 +87,7 @@ if [ -f "$transcript" ]; then
     [ -z "$latest" ] || title=$latest
     latest=$(tail -c 1000000 "$transcript" | grep -o '"slug":"[^"]*"' | tail -n 1 | cut -d '"' -f 4 || true)
     [ -z "$latest" ] || slug=$latest
-    printf '%s\x1f%s\x1f%s\n' "$size" "$title" "$slug" >"$cache.$$" && mv -f "$cache.$$" "$cache"
+    printf '%s\x1f%s\x1f%s\x1f%s\n' "$size" "$title" "$slug" "$compactions" >"$cache.$$" && mv -f "$cache.$$" "$cache"
   fi
   session=${title:-$slug}
   [ "${#session}" -le 40 ] || session="${session:0:39}…"
@@ -126,7 +137,14 @@ if [ -n "$model" ]; then
   effort_text=${effort:+ $effort}
   add_segment 2 "${magenta}${model}${reset}${dim}${effort_text}${reset}" "${model}${effort_text}"
 fi
-[ -z "$context" ] || add_segment 3 "${dim}ctx ${reset}${bold}$(context_color "$context")${context}%${reset}" "ctx ${context}%"
+if [ -n "$context" ]; then
+  # Two compactions is the split point, so the count turns red there.
+  compacted=""
+  [ "$compactions" -eq 0 ] || compacted=" ${compactions}x compacted"
+  compacted_color=$yellow
+  [ "$compactions" -lt 2 ] || compacted_color=$red
+  add_segment 3 "${dim}ctx ${reset}${bold}$(context_color "$context")${context}%${reset}${compacted_color}${compacted}${reset}" "ctx ${context}%${compacted}"
+fi
 if [ -n "$five_hour" ]; then
   left=$(time_left "$five_hour" "$five_hour_reset")
   add_segment 4 "${dim}5h: ${reset}${bold}$(limit_color "$five_hour" "$blue")${five_hour}%${reset}${dim}${left}${reset}" "5h: ${five_hour}%${left}"

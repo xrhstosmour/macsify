@@ -24,7 +24,7 @@ opencode:compaction:model:opencode/mimo-v2.6-flash-free
 opencode:compaction:variant:-
 
 # Claude Code
-claude:leader:model:sonnet
+claude:leader:model:opus
 claude:leader:effort:medium
 claude:architect:model:sonnet
 claude:architect:effort:medium

@@ -81,6 +81,32 @@ LC_ALL=C expect 124 "$(payload "$TEST_DIRECTORY/greek.jsonl" 68 10)" \
   "fix/review-findings │ αβγδεζηθικλμνξοπρστυφχψωαβγδεζηθικλμνξο… │ Opus high │ ctx 15% │ 5h: 68% (3h 9m) │ 7d: 10%" \
   "a Greek title under the C locale was cut or measured by byte"
 
+# Each compaction is counted once, also across the cached rescans.
+printf '%s\n' '{"type":"user","slug":"quiet-river"}' '{"type":"system","subtype":"compact_boundary"}' >"$TEST_DIRECTORY/compacted.jsonl"
+expect 124 "$(payload "$TEST_DIRECTORY/compacted.jsonl" 10 10)" \
+  "fix/review-findings │ quiet-river │ Opus high │ ctx 15% 1x compacted │ 5h: 10% │ 7d: 10%" \
+  "a compaction was not counted"
+printf '%s\n' '{"type":"system","subtype":"compact_boundary"}' >>"$TEST_DIRECTORY/compacted.jsonl"
+expect 124 "$(payload "$TEST_DIRECTORY/compacted.jsonl" 10 10)" \
+  "fix/review-findings │ quiet-river │ Opus high │ ctx 15% 2x compacted │ 5h: 10% │ 7d: 10%" \
+  "a later compaction was missed or an earlier one counted twice"
+
+# A compaction line caught half written is counted once it is whole.
+printf '%s\n%s' '{"type":"user","slug":"quiet-river"}' '{"type":"system","subtype":"comp' >"$TEST_DIRECTORY/partial.jsonl"
+expect 124 "$(payload "$TEST_DIRECTORY/partial.jsonl" 10 10)" \
+  "fix/review-findings │ Opus high │ ctx 15% │ 5h: 10% │ 7d: 10%" \
+  "a half written line was scanned"
+printf '%s\n' 'act_boundary"}' >>"$TEST_DIRECTORY/partial.jsonl"
+expect 124 "$(payload "$TEST_DIRECTORY/partial.jsonl" 10 10)" \
+  "fix/review-findings │ quiet-river │ Opus high │ ctx 15% 1x compacted │ 5h: 10% │ 7d: 10%" \
+  "a compaction cut in half by a refresh was missed"
+
+# A cached count with a leading zero is rebuilt, not read as octal.
+printf '1\x1f\x1f\x1f08\n' >"$TMPDIR/agentic-statusline-compacted"
+expect 124 "$(payload "$TEST_DIRECTORY/compacted.jsonl" 10 10)" \
+  "fix/review-findings │ quiet-river │ Opus high │ ctx 15% 2x compacted │ 5h: 10% │ 7d: 10%" \
+  "a cached count with a leading zero broke the status line"
+
 expect 124 '{}' "" "an empty payload printed something or failed"
 
 if [ "$failures" -gt 0 ]; then
