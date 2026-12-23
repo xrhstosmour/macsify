@@ -56,6 +56,7 @@ A 7 day log scan (2026-10-26) put the biggest usage on long sessions (about 33%)
 The rules for all three live in the global `standards.md` Context Management, this repo only enforces them where it can.
 In `Claude Code`, `bashOutputMaxChars` in `claude/settings.json` caps `Bash` output and idle compaction handles stale sessions, so session age and subagent use stay a written rule.
 A 31 day scan (2026-11-09) put cache reads at most of the cost, so the first-turn context is the floor every turn pays. It grew from about 60K tokens (2026-10-27) to about 81K (2026-11-05) from the account side, connectors and org skills, not this repo. `deniedMcpServers` and `skillOverrides` in `claude/settings.json` are the levers, check `/context` in a fresh session after adding a connector or org skill. A work server or local skill whose name must stay out of the repository goes in the same two keys of `~/.claude/machine-settings.json`, written by hand, which `setup/agentic.sh` merges in through `merge_machine_claude_settings` in `helpers/agentic.sh`.
+A 30 day scan (2026-12-24) found the 200K compaction window cost more than it saved. The first turn after a compaction already held about 149K tokens and the next compaction fired at about 167K, so half of them came within 8 turns of the last one. Replaying the same turns, an estimate, 300K took about 21% fewer input-equivalent tokens per turn with about a fifth of the compactions, and 400K cost about 9% more than 300K, so `autoCompactWindow` is 300K.
 
 ## Testing changes
 
