@@ -88,8 +88,8 @@ Group results as follows:
 
 ```text
 VALID (N):
-#1: @author <file>:<line> -> fixup of `SHA`
-#2: @author <file>:<line> -> fixup of `SHA`
+#1: @author <file>:<line> - <the fix in plain words> -> fixup of `SHA`
+#2: @author <file>:<line> - <the fix in plain words> -> fixup of `SHA`
 
 NOT VALID (N):
 #3: @author - <reason>
@@ -100,7 +100,7 @@ NO RESPONSE (N):
 
 A review-body note that repeats or maps to a thread in the review-threads list is listed under NO RESPONSE as covered by that thread, so each thread gets one reply. NO RESPONSE items get no reaction, no reply, and no resolve.
 
-Get explicit user confirmation before proceeding with code changes. Say in the ask that it also covers the reactions, the fixup commits, the push and the replies of Steps 7 and 8, a NOT VALID reply posts the reason as shown here. Ask again when an assessment or a reason changes afterwards, or a new comment joins the list.
+Get explicit user confirmation before proceeding with code changes. Say in the ask that it covers the fixes as listed, the reactions, the fixup commits, the push and the replies of Steps 7 and 8, a NOT VALID reply posts the reason as shown here. Ask again when an assessment, a fix or a reason changes afterwards, or a new comment joins the list.
 
 ## 3. Batch Reactions
 
@@ -143,14 +143,13 @@ For each VALID comment:
 
 1. Edit relevant files to address the single comment (one comment → one focused change where possible).
 2. Run lint/syntax checks and quick tests. Address any failures immediately.
-3. Present the changes (`file:line - preview`) to the user for review.
-4. Obtain user approval before proceeding to the next change.
+3. Go on to the next comment without asking, the confirmation of Step 2 covers the fix. Stop and ask only when the change has to differ from the fix listed there, such as another approach, a behavior change the list did not name, or a failure you cannot fix within it.
 
-After all approved, show final fixup plan:
+Then show the final fixup plan, each change in one plain sentence saying what now behaves differently:
 
 ```text
-#1: file1.ext -> fixup of abc123
-#2: file2.ext -> fixup of def456
+#1: file1.ext - <what changed> -> fixup of abc123
+#2: file2.ext - <what changed> -> fixup of def456
 ```
 
 Group changes by target `SHA` and make sure each file goes to the correct fixup commit.
@@ -261,7 +260,7 @@ jq -Rs '{body: .}' < <body_file> | gh api "repos/<owner>/<repo>/issues/<pr_numbe
 
 ## 9. Finish
 
-1. Prepare for review, always, once every comment from Steps 7 and 8 has been answered: invoke the `prepare-github-pr-for-review` skill with the `SHA` verified in Step 6, it rebases, autosquashes, pushes, triggers CI, and re-requests reviews when the user asked for that. Asking to resolve the PR comments authorizes it, no separate approval, except a check fix or a conflict resolution, which the prepare skill asks about itself. Skip it only when no comment was valid and nothing was pushed.
+1. Prepare for review, always, once every comment from Steps 7 and 8 has been answered: invoke the `prepare-github-pr-for-review` skill with the `SHA` verified in Step 6, it rebases, autosquashes, pushes, triggers CI, and re-requests reviews when the user asked for that. Asking to resolve the PR comments authorizes it, no separate approval, check fixes and conflict resolutions included. Skip it only when no comment was valid and nothing was pushed.
 
 2. Summary: `PR` link, resolved `SHA`s, not-valid reasons, skipped NO RESPONSE items
 

@@ -5,9 +5,9 @@ description: Use to prepare a GitHub pull request for human review or merge, fix
 
 # Prepare GitHub PR for Review
 
-Asking to prepare the PR authorizes every step below, except keeping a fix for a failing check, see step 2, or pushing a resolved rebase conflict, see step 4.
+Asking to prepare the PR authorizes every step below, fixes for failing checks and resolved rebase conflicts included. It stops only where a step says to ask.
 
-A caller that rebases, autosquashes and pushes through its own scripts in a detached worktree, such as `green-github-prs-watcher`, runs only step 2 for failed checks, step 4 for a conflict its script stopped on, and steps 6 and 7, with the overrides it gives, which replace the local runs and approvals.
+A caller that rebases, autosquashes and pushes through its own scripts in a detached worktree, such as `green-github-prs-watcher`, runs only step 2 for failed checks, step 4 for a conflict its script stopped on, and steps 6 and 7, with the overrides it gives, which replace the local runs and the stops to ask.
 
 ## 1. Check the branch
 
@@ -45,7 +45,7 @@ For each failed check:
 - Run the failing test locally, the single file or spec, and say so when it cannot run locally. When it already passes and `HEAD` is ahead of `origin/<branch>`, the unpushed commits fixed it, report it and add no fixup.
 - Commit the fix with `git commit --fixup <original_sha>`, the target resolved per the Fixups rules in `versioning.md`, a regular commit only when there is no target, so step 3 folds it into the commit that caused it.
 
-Stop and ask when the cause or the fix is unclear, or the fix would change intended behavior. A fix is new code, show `git show` of each fixup and get approval before step 3 folds it in. A rejected fixup is dropped with `git reset --keep` to the `HEAD` it was committed on, never past the commits it sits on.
+Stop and ask when the cause or the fix is unclear, or the fix would change intended behavior. Otherwise go on to step 3 and say what each fix changed in the report.
 
 ## 3. Rebase and autosquash
 
@@ -57,7 +57,7 @@ GIT_SEQUENCE_EDITOR=: GIT_EDITOR=: git rebase -i --autosquash origin/<default>
 
 ## 4. Conflicts
 
-Resolve them yourself: read both sides and the intent of each commit, keep both changes wherever they do not exclude each other, then `git add` the files and `git rebase --continue`. Never take one side wholesale, never `git rebase --skip`, and re-run the project's lint and the tests covering the resolved files. When the intent is unclear, `git rebase --abort` and ask. A resolution is new code, so show `git range-diff origin/<branch>...HEAD` and get approval before pushing.
+Resolve them yourself: read both sides and the intent of each commit, keep both changes wherever they do not exclude each other, then `git add` the files and `git rebase --continue`. Never take one side wholesale, never `git rebase --skip`, and re-run the project's lint and the tests covering the resolved files. When the intent is unclear, or the lint or a test fails on the resolution and you cannot fix it, stop and ask instead of pushing, with `git rebase --abort` when the rebase is still in progress. Otherwise read `git range-diff origin/<branch>...HEAD` yourself to check that no change was lost, then push.
 
 ## 5. Push
 
@@ -105,7 +105,7 @@ rm -r "$scratch"
 
 ## 8. Report
 
-One line: rebased, squashed and pushed with the commit count, and how CI runs, the command used, on its own, or not applicable. Add the checks fixed in step 2, and the failed checks left alone with their run links. Fixup links posted earlier in the PR now point at squashed commits, say so when there were any.
+One line: rebased, squashed and pushed with the commit count, and how CI runs, the command used, on its own, or not applicable. Add the checks fixed in step 2, each with what the fix changed in one plain sentence, and the failed checks left alone with their run links. For a conflict resolved in step 4, name the files, what was kept from each side, and the `SHA` from step 1, which restores the branch as it was. Fixup links posted earlier in the PR now point at squashed commits, say so when there were any.
 
 ## Rules
 
