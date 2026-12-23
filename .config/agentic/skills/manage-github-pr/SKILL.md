@@ -31,7 +31,7 @@ gh pr edit <number> --base <branch>
 
 ### 1. Validate Intent
 
-Confirm with the user they want to create a PR. Ask for the change scope if the changes are unclear. If the user named an existing PR, or one of their open PRs already covers this work, commit to its branch instead of opening a new one, ask when unsure.
+Confirm with the user they want to create a PR, unless an approval given earlier in this session already covers it, per the approval gates in `standards.md` Core. That approval also covers steps 4 and 6, show what they show and go on, every other stop in this skill stays. Ask for the change scope if the changes are unclear. If the user named an existing PR, or one of their open PRs already covers this work, commit to its branch instead of opening a new one, ask when unsure.
 
 ### 2. Safety Guardrails
 
@@ -158,7 +158,7 @@ git log --format="%h %s" --name-only <base>..HEAD
 
 If any commit spans more than one topic, show the proposed split and re-split first, never open the PR and split afterwards.
 
-Get user approval.
+Get user approval, unless the one from step 1 covers this PR.
 
 ### 5. PR Body Generation
 
@@ -252,7 +252,7 @@ Body:
 ...
 ```
 
-State in the preview that after the PR is created it is prepared for review (fix failing checks, rebase onto `<base>`, autosquash, push with lease, trigger CI), so the one approval covers create and prepare, except a check fix or a conflict resolution, which the prepare skill asks about itself, see step 11. Check each claim of the body against the diff before the preview, what it says stays untouched and which cases it says change. In a public repository, check the title, body, branch and commit messages against Public configuration in `~/.config/agentic/instructions/privacy.md` before the preview, and replace each work name with a generic example. Get explicit approval before proceeding. If the user wants changes, iterate on Phase 4.
+State in the preview that after the PR is created it is prepared for review (fix failing checks, rebase onto `<base>`, autosquash, push with lease, trigger CI), so the one approval covers create and prepare, except a check fix or a conflict resolution, which the prepare skill asks about itself, see step 11. Check each claim of the body against the diff before the preview, what it says stays untouched and which cases it says change. In a public repository, check the title, body, branch and commit messages against Public configuration in `~/.config/agentic/instructions/privacy.md` before the preview, and replace each work name with a generic example. Get explicit approval before proceeding, unless the one from step 1 covers this PR. If the user wants changes, iterate on Phase 4.
 
 ### 7. Push
 
