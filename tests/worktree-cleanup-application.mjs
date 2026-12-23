@@ -208,8 +208,8 @@ git(scannedPushed, "commit", "--quiet", "-m", "pushed work");
 git(scannedPushed, "push", "--quiet", "origin", "feature/scanned-pushed");
 await check("scanned and pushed, not merged", scannedPushed, "kept", false, { allowPushed: false });
 await check("scanned and fresh, active", join(scanned, "project", "fresh"), "kept", false, { allowPushed: false, idleMinutes: 60 });
-const age = (path) => {
-  execFileSync("find", [path, git(path, "rev-parse", "--path-format=absolute", "--git-dir"), "-maxdepth", "1", "-exec", "touch", "-t", "202001010000", "{}", "+"]);
+const age = (path, stamp = "202001010000") => {
+  execFileSync("find", [path, git(path, "rev-parse", "--path-format=absolute", "--git-dir"), "-maxdepth", "1", "-exec", "touch", "-t", stamp, "{}", "+"]);
   // A sweep that kept it ran `git status`, which must not count as activity.
   git(path, "update-index", "--really-refresh");
 };
@@ -226,6 +226,35 @@ git(checkout, "merge", "--quiet", "--no-ff", "-m", "merge", "feature/scanned-mer
 git(checkout, "push", "--quiet", "origin", "main");
 age(scannedMerged);
 await check("scanned, merged and idle", scannedMerged, "removed", true, { allowPushed: false, idleMinutes: 60 });
+
+// Once nothing changed for `staleMinutes`, a fresh worktree and a pushed branch go too.
+const abandoned = { allowPushed: false, idleMinutes: 60, staleMinutes: 24 * 60 };
+const scannedRecent = join(scanned, "project", "recent");
+git(checkout, "worktree", "add", "--quiet", "-b", "feature/scanned-recent", scannedRecent);
+const twoHoursAgo = new Date(Date.now() - 2 * 3600000);
+const stamp = [twoHoursAgo.getFullYear(), twoHoursAgo.getMonth() + 1, twoHoursAgo.getDate(), twoHoursAgo.getHours(), twoHoursAgo.getMinutes()].map((part) => String(part).padStart(2, "0")).join("");
+age(scannedRecent, stamp);
+await check("scanned and fresh, idle but not stale", scannedRecent, "kept", false, abandoned);
+await check("scanned and fresh, stale", scannedFresh, "removed", true, abandoned);
+if (branchExists("scanned-fresh")) fail("scanned and fresh, stale: its branch, the default branch tip, was kept");
+// Every commit is on origin, so an open pull request does not keep it, as for a pane-seen one.
+age(scannedPushed);
+pulls = [{ state: "OPEN", headRefOid: git(scannedPushed, "rev-parse", "HEAD"), mergedAt: null, closedAt: null }];
+await check("scanned and pushed, stale, pull request open", scannedPushed, "removed", true, abandoned);
+pulls = null;
+const scannedLocal = join(scanned, "project", "local");
+git(checkout, "worktree", "add", "--quiet", "-b", "feature/scanned-local", scannedLocal);
+writeFileSync(join(scannedLocal, "local.txt"), "local");
+git(scannedLocal, "add", ".");
+git(scannedLocal, "commit", "--quiet", "-m", "local work");
+age(scannedLocal);
+await check("scanned, stale, never pushed", scannedLocal, "kept", false, abandoned);
+const scannedDirty = join(scanned, "project", "dirty");
+git(checkout, "worktree", "add", "--quiet", "-b", "feature/scanned-dirty", scannedDirty);
+age(scannedDirty);
+writeFileSync(join(scannedDirty, "file"), "changed\n");
+execFileSync("touch", ["-t", "202001010000", join(scannedDirty, "file")]);
+await check("scanned, stale, uncommitted", scannedDirty, "kept", false, abandoned);
 
 // A rebase in progress: kept.
 const rebasing = worktree("rebasing", { commit: true, merge: true });

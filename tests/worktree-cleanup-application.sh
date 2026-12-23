@@ -6,7 +6,7 @@
 # worktree whose pull request merged after its draft tip goes with the branch
 # kept, one whose pull request closed after the tip goes with the branch. A
 # worktree found by scanning the roots goes only when a commit made in it is
-# merged and it is idle. The
+# merged and it is idle, or, once stale, when it is fresh or pushed in full. The
 # decisions live in `logic.js`, `worktree-cleanup-application.mjs` runs them
 # against real temporary `git` repositories, so this needs `node` and `git`.
 
