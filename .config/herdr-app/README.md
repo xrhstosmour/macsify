@@ -7,7 +7,7 @@ Config for the `Herdr` desktop app, the `herdr-app` cask in `packages/base.Brewf
 - `settings.json`, `themes/wezterm.json` (the `WezTerm` palette).
 - `keys.json` is the whole key map, the app does not merge it with its defaults, so it holds the shipped `keys.macos.json` (snapshot of 2026-11-03) plus our keys, compare it after an app update.
 - `layouts/workbench.json` is the shipped `main` layout with the `space-folders` sidebar, a hidden right panel holding `pull-request` and `git-graph`, and four invisible blocks that run the `worktree-cleanup`, `repository-sync` and `tab-names` mods and the `pull-request` watcher. A mod runs only as a block of the active layout, so those four stop while another layout is selected.
-- `settings/herdr.sh` selects the `workbench` layout with `layout.switch` while the app is running, and sets the `layout` key of the app's `shared.json` with `jq` while it is closed. A file that is not valid `JSON` is left alone and `ctrl-shift-l` stays the fallback.
+- `settings/herdr.sh` selects the `workbench` layout with `layout.switch` while the app is running on another one, and sets the `layout` key of the app's `shared.json` with `jq` while it is closed. A file that is not valid `JSON` is left alone and `ctrl-shift-l` stays the fallback.
 
 ## Vendored mods
 

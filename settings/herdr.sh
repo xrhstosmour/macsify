@@ -118,10 +118,14 @@ fi
 
 # The vendored mods only run as blocks of the active layout, so select it here.
 # A running app owns `shared.json` and would overwrite an edit of it, so it gets
-# `layout.switch`, a closed one reads the `layout` key from the file on start.
+# `layout.switch`, a closed one reads the `layout` key from the file on start. An
+# app already on the layout is left alone, an unreadable status still switches.
 HERDR_APPLICATION_SHARED_FILE="$HERDR_APPLICATION_HOME_DIRECTORY/shared.json"
 if [ -x "$HERDR_APPLICATION_BINARY" ] && pgrep -x Herdr >/dev/null; then
-  "$HERDR_APPLICATION_BINARY" "do" layout.switch '{"name":"workbench"}' >/dev/null || log_warning "Could not switch to the 'workbench' layout, use 'ctrl-shift-l'."
+  current_layout=$("$HERDR_APPLICATION_BINARY" status 2>/dev/null | jq -r '.layout' 2>/dev/null || true)
+  if [ "$current_layout" != "workbench" ]; then
+    "$HERDR_APPLICATION_BINARY" "do" layout.switch '{"name":"workbench"}' >/dev/null || log_warning "Could not switch to the 'workbench' layout, use 'ctrl-shift-l'."
+  fi
 elif [ -s "$HERDR_APPLICATION_SHARED_FILE" ]; then
   # Written to a copy first, so an invalid file is left as it was.
   { jq '.layout = "workbench"' "$HERDR_APPLICATION_SHARED_FILE" >"$WORK_DIRECTORY/shared.json" && mv "$WORK_DIRECTORY/shared.json" "$HERDR_APPLICATION_SHARED_FILE"; } || log_warning "Could not set the 'workbench' layout in '$HERDR_APPLICATION_SHARED_FILE', use 'ctrl-shift-l'."
