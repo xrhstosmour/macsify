@@ -76,6 +76,7 @@ done
 cat >"$FAKE_APPLICATION" <<'FAKE'
 #!/bin/bash
 echo "$1 $2" >>"$CALLS"
+[ "$1" = "status" ] && echo "$FAKE_STATUS"
 [ -z "$FAIL_CHECK" ] || [ "$(basename "$2")" != "$FAIL_CHECK" ]
 FAKE
 chmod +x "$FAKE_APPLICATION"
@@ -98,14 +99,21 @@ run_script >/dev/null
 [ -d "$MODS_DIRECTORY/roundup" ] && fail "the replaced roundup mod was kept"
 [ -d "$MODS_DIRECTORY/roundup-dry" ] && fail "the replaced roundup-dry mod was kept"
 
-# The layout is switched only while the app runs, the fake `pgrep` stands in for it.
+# The layout is switched only while the app runs on another one, the fake `pgrep` stands in for it.
 : >"$CALLS"
 run_script >/dev/null
 grep -q '^do layout.switch' "$CALLS" && fail "the layout was switched while the app was closed"
 printf '#!/bin/bash\nexit 0\n' >"$FAKE_BINARIES/pgrep"
 : >"$CALLS"
-run_script >/dev/null
-grep -q '^do layout.switch' "$CALLS" || fail "the layout was not switched while the app ran"
+FAKE_STATUS='{"layout":"main"}' run_script >/dev/null
+grep -q '^do layout.switch' "$CALLS" || fail "the layout was not switched while the app ran on another one"
+: >"$CALLS"
+FAKE_STATUS='{"layout":"workbench"}' run_script >/dev/null
+grep -q '^status' "$CALLS" || fail "the layout of the running app was not read"
+grep -q '^do layout.switch' "$CALLS" && fail "the layout was switched while the app was already on it"
+: >"$CALLS"
+FAKE_STATUS='not json' run_script >/dev/null
+grep -q '^do layout.switch' "$CALLS" || fail "an unreadable status kept the layout from being switched"
 printf '#!/bin/bash\nexit 1\n' >"$FAKE_BINARIES/pgrep"
 
 # A closed app starts on the layout the file names, the rest of the file stays.
