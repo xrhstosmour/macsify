@@ -18,7 +18,7 @@
   "spinnerTipsEnabled": false,
   "awaySummaryEnabled": false,
   "autoUpdatesChannel": "stable",
-  "autoCompactWindow": 200000,
+  "autoCompactWindow": 300000,
   "idleCompaction": true,
   "bashOutputMaxChars": 20000,
   "env": {

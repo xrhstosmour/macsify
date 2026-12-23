@@ -93,7 +93,7 @@ Shared AI configuration for OpenCode, Claude Code, Codex, and Copilot CLI. Model
 
 Codex treats `~/.codex/hooks.json` as a non-managed, user-level hook source: it won't run until reviewed and trusted once per machine via `/hooks` in the Codex CLI (this repo can install the file, it can't pre-trust it for you). Copilot CLI doesn't have this trust-gate for user-level hooks.
 
-In `Claude Code`, stale or oversized sessions are left to its own compaction, it compacts an idle session shortly before the 1 hour prompt cache expires (`idleCompaction`, threshold `CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS` in `claude/settings.json`), set `"idleCompaction": false` there to turn it off.
+In `Claude Code`, stale or oversized sessions are left to its own compaction, it compacts an idle session shortly before the 1 hour prompt cache expires (`idleCompaction`, threshold `CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS` in `claude/settings.json`), set `"idleCompaction": false` there to turn it off. A session compacts about 33K tokens below `autoCompactWindow`, so keep the idle threshold under that point or it never fires, `tests/claude-settings.sh` checks it. Why the window is 300K is in Usage of the repository's `AGENTS.md`.
 
 ## MCP Servers
 
