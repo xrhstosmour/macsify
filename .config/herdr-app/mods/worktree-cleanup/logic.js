@@ -230,8 +230,10 @@ async function recentlyActive(exec, path, minutes) {
 // opened in the folder since the caller looked. A worktree no terminal of the
 // app sat in passes `allowPushed: false` and `idleMinutes`, an agent in another
 // terminal may still be working on a pushed branch or a fresh one, so it also
-// needs a commit made in it.
-export async function sweepWorktree(path, { exec, protectedEntries = [], fetched = new Set(), isOccupied = async () => false, allowPushed = true, idleMinutes = null }) {
+// needs a commit made in it. It also passes `staleMinutes`: once nothing changed
+// for that long, no agent is coming back, so a fresh one and a pushed branch go
+// too, otherwise every worktree an agent only read in or pushed from stays forever.
+export async function sweepWorktree(path, { exec, protectedEntries = [], fetched = new Set(), isOccupied = async () => false, allowPushed = true, idleMinutes = null, staleMinutes = null }) {
   if (isProtected(path, protectedEntries)) return { outcome: "untrack", reason: "protected" };
 
   const common = await git(exec, path, ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
@@ -257,9 +259,16 @@ export async function sweepWorktree(path, { exec, protectedEntries = [], fetched
   // sits on the default branch and so looks merged, yet an agent may be about to
   // start in it. Distinct commits, `worktree add` itself logs `HEAD` twice. A
   // missing reflog counts as fresh too.
+  // Asked only when a careful rule would keep it, each ask runs `find` twice.
+  let staleAnswer = null;
+  const stale = async () => {
+    if (staleMinutes === null) return false;
+    if (staleAnswer === null) staleAnswer = !(await recentlyActive(exec, path, staleMinutes));
+    return staleAnswer;
+  };
   if (idleMinutes !== null) {
     const moves = await git(exec, path, ["reflog", "show", "--format=%H", "HEAD"]);
-    if (!moves || new Set(moves.split("\n")).size < 2) return { outcome: "kept", reason: "no commits made in it yet" };
+    if ((!moves || new Set(moves.split("\n")).size < 2) && !(await stale())) return { outcome: "kept", reason: "no commits made in it yet" };
   }
 
   const remove = async () => {
@@ -282,7 +291,7 @@ export async function sweepWorktree(path, { exec, protectedEntries = [], fetched
 
   // Merged, closed, or pushed in full. Only a merged draft tip exists only here, its branch stays.
   const merged = await branchMerged(exec, mainCheckout, branch, fetched);
-  if (!merged.merged && allowPushed && (await branchPushed(exec, mainCheckout, branch))) {
+  if (!merged.merged && (allowPushed || (await stale())) && (await branchPushed(exec, mainCheckout, branch))) {
     merged.merged = true;
     merged.reason = "pushed to origin";
   }

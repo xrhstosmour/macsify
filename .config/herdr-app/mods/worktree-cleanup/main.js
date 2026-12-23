@@ -18,6 +18,8 @@ const SETTLE_MS = 10000;
 const RETRY_MS = 10 * 60000;
 // A discovered worktree with a change this recent may have an agent in it.
 const DISCOVERED_IDLE_MINUTES = 60;
+// A discovered worktree with no change for a day is abandoned.
+const DISCOVERED_STALE_MINUTES = 24 * 60;
 const WORKTREE_ROOTS = [`${home()}/Developer/worktrees`, `${home()}/.herdr/worktrees`];
 // A person's list of worktree folder names or absolute paths to never touch, one
 // per line, `setup/agentic.sh` copies it here from its former place.
@@ -113,7 +115,7 @@ export default class WorktreeCleanup extends View {
           if (!this.absentSince.has(path)) this.absentSince.set(path, now);
           if (now - this.absentSince.get(path) < SETTLE_MS || now < (this.retryAt.get(path) ?? 0)) continue;
 
-          const careful = this.discovered.has(path) ? { allowPushed: false, idleMinutes: DISCOVERED_IDLE_MINUTES } : {};
+          const careful = this.discovered.has(path) ? { allowPushed: false, idleMinutes: DISCOVERED_IDLE_MINUTES, staleMinutes: DISCOVERED_STALE_MINUTES } : {};
           const { outcome, reason } = await sweepWorktree(path, { exec, protectedEntries, fetched, isOccupied: () => isOccupiedBy(path, this.paneFolders(), rootOf), ...careful });
           this.log(`${outcome}: ${path} (${reason})`);
           if (outcome === "kept") {
