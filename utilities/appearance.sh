@@ -47,5 +47,11 @@ apply_appearance_configuration() {
     defaults write com.apple.universalaccess reduceMotion -bool true || log_warning "Failed to enable 'Reduce motion', check Accessibility permission for 'Terminal'."
     defaults write com.apple.Accessibility ReduceMotionEnabled -bool true || true
 
+    # Enable `Reduce transparency`, so windows and menus draw solid backgrounds
+    # instead of blurring what is behind them. Same Accessibility access as above.
+    log_info "Enabling 'Reduce transparency'..."
+    defaults write com.apple.universalaccess reduceTransparency -bool true || log_warning "Failed to enable 'Reduce transparency', check Accessibility permission for 'Terminal'."
+    defaults write com.apple.Accessibility EnhancedBackgroundContrastEnabled -bool true || true
+
     log_success "Appearance configuration applied successfully."
 }
