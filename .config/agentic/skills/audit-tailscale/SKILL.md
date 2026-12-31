@@ -53,7 +53,7 @@ Report:
 
 - Rules that allow everything, the default `*:*` policy or a wildcard grant.
 - Stale devices, offline 60 days or more, and devices owned by someone else.
-- Exit nodes, subnet routers, and routes that were advertised but are not approved.
+- Exit nodes, subnet routers, and routes that were advertised but are not approved. An approved subnet route also opens the devices behind it that do not run Tailscale, a printer, a NAS, the router itself, so ask the user what sits in each range, never scan it.
 - Whether Funnel is enabled, and whether anything uses it.
 - Tailscale SSH on or off per device, and who may use it.
 - Key expiry: devices with key expiry disabled, and old client versions, a client before 1.106 has no post-quantum handshake.
@@ -116,7 +116,7 @@ The design to express, adjust only with the user's approval:
 - A `tests` block with one accept test for every allowed port from the owner's login and deny tests proving each tag cannot reach another role, and an `sshTests` block with `check` for the allowed user and `deny` for root. Tests cannot name a personal device without an address, so check by reading that no `grants` or `ssh` rule has a tag as its source into `autogroup:self` or `autogroup:member`.
 - A comment header on the policy saying what it does, how an agent changes it, and that the live copy in the admin console wins over any local copy. Keep secrets out of it, and no email except the owner's login the tests use.
 
-Validate with `POST /api/v2/tailnet/-/acl/validate`, or in the admin console's access controls editor when there is no API client. Show the diff against the saved policy and a plain summary, and wait for the approval.
+Validate with `POST /api/v2/tailnet/-/acl/validate`, or in the admin console's access controls editor when there is no API client. Then ask the user to put the draft in that editor without saving, open Preview rules, and pick the owner's login and each tag in turn, it lists what each can reach with the policy line behind it (tailscale.com/docs/features/tailnet-policy-file/manage-tailnet-policies, for tags tailscale.com/docs/reference/troubleshooting/grants). Compare that with the port map. Show the diff against the saved policy and a plain summary, and wait for the approval.
 
 ## 5. Roll out safely
 
