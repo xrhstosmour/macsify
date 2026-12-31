@@ -3,10 +3,9 @@
 #   disable_android_emulators_audio
 function disable_android_emulators_audio
     for line in (find ~/.android/avd -name "config.ini")
-        grep -v "^audio" "$line" > /tmp/android_config_tmp
-        and mv /tmp/android_config_tmp "$line"
-        and echo "hw.audioInput = no" >> "$line"
-        and echo "hw.audioOutput = no" >> "$line"
+        # The old lines are dropped, only appending would add two more on every run.
+        set -l settings (grep -vE '^(hw\.)?audio' "$line"); or continue
+        printf '%s\n' $settings "hw.audioInput=no" "hw.audioOutput=no" >"$line"
     end
 end
 
