@@ -1,6 +1,7 @@
 # Tests
 
 Plain `bash` tests, all run by `.github/workflows/lint.yml` next to the `shellcheck`, `fish` and `JSON` checks. Everything else in the repository has no automated test.
+`.github/scripts/run-tests.sh` runs them all, one per core at a time, so a test keeps its files in its own temporary directory and never depends on another one. Run a single one with `bash tests/<name>.sh`.
 
 - `herdr.sh`: the pinned community mods are never overwritten once installed, the vendored ones are copied again on every run, the replaced `roundup` mods are removed, a running app is switched to the `workbench` layout only while it is on another one, and a failing check is reported.
 - `worktree-cleanup-application.sh`, `tab-names.sh`, `pull-request.sh`, `herdr-application-status.sh`, `herdr-application-resume.sh` and `herdr-application-subagents.sh`: see `.config/herdr-app/README.md`.
@@ -27,6 +28,7 @@ Plain `bash` tests, all run by `.github/workflows/lint.yml` next to the `shellch
 - `git-switch-to-default-branch.sh`: the `Herdr` sidebar + moves a clean checkout to its default branch with what `origin` gained, leaves a checkout with uncommitted changes or a rebase in progress alone, and does nothing outside a repository or without `origin`. It needs `fish`.
 - `herdr-agent-resume-fish.sh`: only the terminal's own `fish` resumes the recorded agent with its flags, with terminal queries off only until the agent ends so `fish` does not panic, or only types the command in on a `fish` not verified to turn them off, a record naming a flag as session resumes nothing, and an agent typed by hand forgets its record when it ends. It needs `fish`.
 - `antivirus.sh`: `antivirus/scan.sh` moves an infected file into quarantine with a note and without execute bits, leaves clean files, dependency folders and, with `--recent`, old files alone, and never deletes anything.
+- `emulators.sh`: `shutdown_emulators` shuts down every iOS simulator and every running `Android` emulator, never a connected phone, and gives no error with only `Xcode` or only the `Android` emulator. It needs `fish`.
 - `arrange-displays.sh`: `displays/arrange_displays.sh` runs the compiled placer only when no external keyboard is connected, and does nothing before it is compiled. The placer's geometry is checked by hand.
 - `speed-log.sh`: the `audit-home-network` weekly speed log writes no address, logs a failed measurement as failed, and notifies only after three measured weeks below half the contracted download.
 - `syncthing.sh`: `settings/syncthing.sh` reads the API key and a loopback GUI URL out of `config.xml`, and sends the hardening with the key in a header and the body on standard input.

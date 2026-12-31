@@ -55,11 +55,5 @@ jobs:
         run: .github/scripts/check-agentic-style.sh
 
       # `tests/dock.sh` needs macOS, it reports a skip on this runner.
-      # Runs every test before failing, so one broken test does not hide the rest.
       - name: Run tests
-        run: |
-          status=0
-          for test in tests/*.sh; do
-            bash "$test" || status=1
-          done
-          exit "$status"
+        run: .github/scripts/run-tests.sh

@@ -30,6 +30,9 @@ function aliases_cheat_sheet --description "Display all command abbreviations an
     if abbr -q ie
         echo "  - ie               Launch iOS simulator"
     end
+    if abbr -q ke
+        echo "  - ke               Shut down emulators and simulators"
+    end
     if abbr -q adbp
         echo "  - adbp ip:port     Pair ADB device"
     end

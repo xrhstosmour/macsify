@@ -43,6 +43,9 @@ end
 if test -x /opt/homebrew/share/android-commandlinetools/platform-tools/adb
     abbr adbp "adb pair"
 end
+if abbr -q ae; or abbr -q ie
+    abbr ke "shutdown_emulators"
+end
 
 # Network abbreviations.
 abbr ip "printf 'IPv4 (en0): %s\n' $(ipconfig getifaddr en0)"
