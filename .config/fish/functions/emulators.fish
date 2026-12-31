@@ -34,3 +34,21 @@ function open_ios_emulator
     # matter.
     open -b com.apple.dt.Devices
 end
+
+# Function to shut down every booted iOS simulator and `Android` emulator, a
+# booted one holds gigabytes of memory for days after its window is closed.
+# Usage:
+#   shutdown_emulators
+function shutdown_emulators
+    # Every Mac has `xcrun`, `simctl` comes only with `Xcode`.
+    if command -q xcrun; and xcrun --find simctl >/dev/null 2>&1
+        xcrun simctl shutdown all
+    end
+
+    if command -q adb
+        # Only `emulator-` serials, a connected phone is never touched.
+        for serial in (adb devices | string match -r --groups-only '^(emulator-\d+)\s')
+            adb -s $serial emu kill
+        end
+    end
+end
