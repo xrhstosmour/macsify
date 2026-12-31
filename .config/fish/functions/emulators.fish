@@ -45,7 +45,8 @@ function shutdown_emulators
         xcrun simctl shutdown all
     end
 
-    if command -q adb
+    # Any `adb` call starts its background server, so it is asked only when an emulator runs.
+    if command -q adb; and pgrep -qf qemu-system
         # Only `emulator-` serials, a connected phone is never touched.
         for serial in (adb devices | string match -r --groups-only '^(emulator-\d+)\s')
             adb -s $serial emu kill

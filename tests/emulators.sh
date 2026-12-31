@@ -3,7 +3,8 @@
 # Checks `shutdown_emulators` in `.config/fish/functions/emulators.fish`: every iOS
 # simulator and every running `Android` emulator is shut down, a connected phone is
 # never touched, and a Mac with only `Xcode` or only the `Android` emulator gets no
-# error. `xcrun` and `adb` are stubs that record their arguments. Needs `fish`.
+# error. With no emulator running `adb` is never called, any call starts its server.
+# `xcrun` and `adb` are stubs that record their arguments. Needs `fish`.
 
 TESTS_SCRIPT_DIRECTORY=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 FUNCTIONS="$TESTS_SCRIPT_DIRECTORY/../.config/fish/functions/emulators.fish"
@@ -17,7 +18,7 @@ FISH=$(command -v fish)
 TEST_DIRECTORY=$(mktemp -d)
 trap 'rm -rf "$TEST_DIRECTORY"' EXIT
 
-mkdir -p "$TEST_DIRECTORY/xcode" "$TEST_DIRECTORY/no-xcode" "$TEST_DIRECTORY/android" "$TEST_DIRECTORY/home"
+mkdir -p "$TEST_DIRECTORY/xcode" "$TEST_DIRECTORY/no-xcode" "$TEST_DIRECTORY/android" "$TEST_DIRECTORY/android-idle" "$TEST_DIRECTORY/home"
 export CALLS="$TEST_DIRECTORY/calls"
 failures=0
 
@@ -51,7 +52,18 @@ if [ "$1" = "devices" ]; then
 fi
 echo "adb $*" >>"$CALLS"
 STUB
-chmod +x "$TEST_DIRECTORY"/*/xcrun "$TEST_DIRECTORY/android/adb"
+
+# What the first `adb` call prints while it starts the server.
+cat >"$TEST_DIRECTORY/android-idle/adb" <<'STUB'
+#!/bin/bash
+echo '* daemon not running; starting now at tcp:5037' >&2
+echo "adb $*" >>"$CALLS"
+STUB
+
+# `pgrep` decides whether an emulator runs.
+printf '#!/bin/bash\nexit 0\n' >"$TEST_DIRECTORY/android/pgrep"
+printf '#!/bin/bash\nexit 1\n' >"$TEST_DIRECTORY/android-idle/pgrep"
+chmod +x "$TEST_DIRECTORY"/*/xcrun "$TEST_DIRECTORY"/*/adb "$TEST_DIRECTORY"/*/pgrep
 
 # Runs the function with only the given stub folders on `PATH`.
 shutdown_with() {
@@ -75,6 +87,7 @@ expect_shutdown "both tools" "$TEST_DIRECTORY/xcode:$TEST_DIRECTORY/android" "$s
 $emulators"
 expect_shutdown "only Xcode" "$TEST_DIRECTORY/xcode" "$simulators"
 expect_shutdown "only the Android emulator" "$TEST_DIRECTORY/no-xcode:$TEST_DIRECTORY/android" "$emulators"
+expect_shutdown "no Android emulator running" "$TEST_DIRECTORY/xcode:$TEST_DIRECTORY/android-idle" "$simulators"
 
 if [ "$failures" -gt 0 ]; then
   exit 1
