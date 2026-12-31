@@ -1,6 +1,7 @@
 # Tests
 
 Plain `bash` tests, all run by `.github/workflows/lint.yml` next to the `shellcheck`, `fish` and `JSON` checks. Everything else in the repository has no automated test.
+`.github/scripts/run-tests.sh` runs them all, one per core at a time, so a test keeps its files in its own temporary directory and never depends on another one. Run a single one with `bash tests/<name>.sh`.
 
 - `herdr.sh`: the pinned community mods are never overwritten once installed, the vendored ones are copied again on every run, the replaced `roundup` mods are removed, a running app is switched to the `workbench` layout only while it is on another one, and a failing check is reported.
 - `worktree-cleanup-application.sh`, `tab-names.sh`, `pull-request.sh`, `herdr-application-status.sh`, `herdr-application-resume.sh` and `herdr-application-subagents.sh`: see `.config/herdr-app/README.md`.
