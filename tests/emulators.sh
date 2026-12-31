@@ -4,7 +4,9 @@
 # simulator and every running `Android` emulator is shut down, a connected phone is
 # never touched, and a Mac with only `Xcode` or only the `Android` emulator gets no
 # error. With no emulator running `adb` is never called, any call starts its server.
-# `xcrun` and `adb` are stubs that record their arguments. Needs `fish`.
+# `xcrun` and `adb` are stubs that record their arguments. It also checks that
+# `disable_android_emulators_audio` replaces the audio values of an emulator and
+# keeps the rest of its configuration. Needs `fish`.
 
 TESTS_SCRIPT_DIRECTORY=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 FUNCTIONS="$TESTS_SCRIPT_DIRECTORY/../.config/fish/functions/emulators.fish"
@@ -88,6 +90,19 @@ $emulators"
 expect_shutdown "only Xcode" "$TEST_DIRECTORY/xcode" "$simulators"
 expect_shutdown "only the Android emulator" "$TEST_DIRECTORY/no-xcode:$TEST_DIRECTORY/android" "$emulators"
 expect_shutdown "no Android emulator running" "$TEST_DIRECTORY/xcode:$TEST_DIRECTORY/android-idle" "$simulators"
+
+# Run twice, a second run must not add the lines again.
+configuration="$TEST_DIRECTORY/home/.android/avd/test.avd/config.ini"
+mkdir -p "$(dirname "$configuration")"
+printf 'avd.id=test\nhw.audioInput=yes\nhw.audioOutput = yes\nhw.ramSize=2048\n' >"$configuration"
+for _ in 1 2; do
+  HOME="$TEST_DIRECTORY/home" "$FISH" -N -c "source $FUNCTIONS; disable_android_emulators_audio"
+done
+expected='avd.id=test
+hw.ramSize=2048
+hw.audioInput=no
+hw.audioOutput=no'
+[ "$(cat "$configuration")" = "$expected" ] || fail "emulator audio: expected '$expected', got '$(cat "$configuration")'"
 
 if [ "$failures" -gt 0 ]; then
   exit 1
