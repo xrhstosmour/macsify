@@ -189,7 +189,8 @@ A hundred small details compound into "feels great."
 - Visible focus. Every interactive element shows a ring on `:focus-visible`. Never `outline: none` without a replacement, a keyboard user loses their place.
 - Form fields. A visible label on every field, a placeholder is never the label, it vanishes once typing starts. An error sits next to its field and is tied to it with `aria-describedby`, so a screen reader announces it.
 - Icons are `SVG` from one family, never emoji, which render differently per platform and ignore color tokens.
-- Charts never carry meaning in color alone. Add a direct label, a pattern or a shape, color-blind readers and grayscale prints lose the rest.
+- Nothing carries meaning in color alone, not a chart, a status, an error or a selected item. Add a label, an icon, a pattern or a shape, color-blind readers and grayscale prints lose the rest.
+- Content is real or marked as a placeholder. Never invent numbers, customers, quotes, logos or features to fill a layout, an empty state is the honest version.
 - Shadows over borders for elevation. For cards/buttons/containers that lift, prefer a layered transparent `box-shadow`. Keep real borders for dividers and input outlines. Light-mode lift stacks three layers. Dark mode collapses to a single ring.
 - Text wrapping. `text-wrap: balance` on headings. `text-wrap: pretty` on body/captions to kill orphans.
 - Font smoothing. `-webkit-font-smoothing: antialiased` on the root (macOS renders heavy otherwise).
@@ -235,7 +236,7 @@ Run these against your output before presenting. If any fails, iterate first.
 - Signature test, point to five specific elements where your signature appears. "The overall feel" doesn't count.
 - Token test, read your `CSS` variables aloud: do they belong to this product's world, or any project?
 - Width test, load the page at 375, 768, 1024 and 1440 pixels wide: no horizontal scroll, no clipped text, chips and labels wrap. Zoom stays on, never `user-scalable=no` or `maximum-scale=1` in the viewport tag. Repeat the narrowest width in the longest locale the app ships, and check that the font covers every script it ships, a missing glyph falls back to a system font in the middle of a word.
-- Screenshot test, open every screenshot and visual diff a run writes: a green run proves the code ran, only looking proves the page is right.
+- Screenshot test, open every screenshot and visual diff a run writes: a green run proves the code ran, only looking proves the page is right. List what is wrong, fix it, and take the screenshots again, the page is done only when the last set is clean.
 
 ## 14. Suggest and Ask
 
@@ -257,5 +258,5 @@ Then ask: "Does that direction feel right?"
 - Inspect the existing app, design tokens, component patterns, and `.web-app-design/system.md` (or the legacy `.interface-design/system.md`) if present before proposing anything.
 - Make the domain exploration concrete before choosing layout, color, type, density, and navigation.
 - Keep user-facing updates short. Don't expose long private design monologues, surface the useful recommendation or decision.
-- Harsh borders, dramatic surface jumps, flat hierarchy, monotone layout, inconsistent spacing, mixed depth strategies, missing states, dramatic drop shadows, large radius on small elements, gradients for decoration, multiple accent colors, different hues for different surfaces, and default typography are all signs of defaults winning. Catch them and fix them.
+- Harsh borders, dramatic surface jumps, flat hierarchy, monotone layout, inconsistent spacing, mixed depth strategies, missing states, dramatic drop shadows, large radius on small elements, a pill shape on every button and tag, gradients for decoration, blue-purple gradients and glows above all, a colored tile behind every icon, cards inside cards, bold on everything, multiple accent colors, different hues for different surfaces, and default typography are all signs of defaults winning. Catch them and fix them.
 - The same applies to motion, `transition: all`, `ease-in` on UI, `@keyframes` on anything re-triggerable, animating layout properties instead of `transform`/`opacity`, and hover motion left ungated on touch devices are all signs of defaults winning.
