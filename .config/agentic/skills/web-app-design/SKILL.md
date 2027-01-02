@@ -238,6 +238,17 @@ Run these against your output before presenting. If any fails, iterate first.
 - Width test, load the page at 375, 768, 1024 and 1440 pixels wide: no horizontal scroll, no clipped text, chips and labels wrap. Zoom stays on, never `user-scalable=no` or `maximum-scale=1` in the viewport tag. Repeat the narrowest width in the longest locale the app ships, and check that the font covers every script it ships, a missing glyph falls back to a system font in the middle of a word.
 - Screenshot test, open every screenshot and visual diff a run writes: a green run proves the code ran, only looking proves the page is right. List what is wrong, fix it, and take the screenshots again, the page is done only when the last set is clean.
 
+### Blind rounds, only when asked
+
+When the user asks for the best version of a screen, or to beat a named rival, your own view of your own change is biased. Let a judge that does not know which version is new pick:
+
+- Change one thing on a copy, never on the original, and capture both with the same size, locale, data and scroll position.
+- Give a fresh subagent both images under neutral names, `a.png` and `b.png`, with the job the screen does and nothing about which is new. Put the new one first in half of the rounds, a judge can favor a position.
+- Ask for one pick and one sentence of reason. The winner becomes the current version, a loss is logged with its reason and not tried again in the same form.
+- Agree on the stop first, a number of rounds or a rival to beat, and name the cost, each round is at least one subagent.
+- A judge sees pixels, not use. A win is a lead, not proof that people prefer it, so check accessibility, speed, and whether the data the new version shows exists before building it.
+- Take the idea behind a rival's screen, never its brand, art or exact look.
+
 ## 14. Suggest and Ask
 
 Lead with exploration and recommendation, then confirm:

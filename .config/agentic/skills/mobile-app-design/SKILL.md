@@ -104,6 +104,7 @@ Adapted from dimeloper/mobile-app-skills (https://github.com/dimeloper/mobile-ap
 - Seed screenshots and demos with fixture data and a frozen clock, never production data.
 - Keep states that exist only for a capture, a seeded account or a forced empty screen, behind a build flag, `--dart-define` in Flutter, so they never reach a release build.
 - When a UI test fails on a selector, open its failure screenshot before changing the selector, the screen may show an error that a new selector would hide.
+- When the user asks for the best version of a screen, or to beat a named rival, follow "Blind rounds" in `web-app-design`.
 
 ## Rules
 

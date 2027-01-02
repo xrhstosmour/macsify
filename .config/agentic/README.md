@@ -215,7 +215,7 @@ All personal profile only and manual only, never loaded by the model on its own,
 | `read-sentry-issue` | Sentry error tracking and issue analysis |
 | `search-grafana-logs` | Grafana dashboard/log links, `logcli`/Loki only, no `curl`/`HTTP API` path |
 | `search-qmd-notes` | `qmd` markdown search and semantic query usage |
-| `migrations` | Database migration file naming and chain-linearity rules |
+| `migrations` | Database migration file naming and chain-linearity rules, schema checks for tables, constraints and indexes |
 | `test-quality` | Test junk patterns and test authoring rules |
 | `craft-design-prompt` | Polish an AI design tool prompt before the user goes to the tool |
 | `implement-design-from-export` | Build/match UI from an AI design tool export, HTML/CSS or screenshot |
